@@ -95,6 +95,8 @@ button{cursor:pointer;border:0;background:none}
 .leaflet-top.leaflet-right{top:auto;bottom:150px}
 .bandeau button{pointer-events:auto;margin-left:8px;font-weight:700;text-decoration:underline}
 
+.source{margin:0;padding:0 14px 12px;font-size:12px;line-height:1.4;color:#5b626c}.source a{color:inherit}
+[hidden]{display:none!important}
 @media (max-width:1100px){.bandeau{left:370px;right:14px;top:auto;bottom:146px}}
 @media (max-width:820px){
   .panneau{left:10px;right:10px;top:max(10px,env(safe-area-inset-top));width:auto;padding:4px}
@@ -128,7 +130,7 @@ button{cursor:pointer;border:0;background:none}
     <div class="modes" role="group" aria-label="Vue">
       <button id="mHab" aria-pressed="true">Habituel</button>
       <button id="mArc" aria-pressed="false">Hier</button>
-      <button id="mDir" aria-pressed="false"><span class="pt"></span>En direct</button>
+      <button id="mDir" aria-pressed="false"><span class="pt"></span>Dernière heure</button>
     </div>
   </div>
 </section>
@@ -140,6 +142,7 @@ button{cursor:pointer;border:0;background:none}
   </header>
   <ol id="rank"></ol>
   <div class="outils"><button class="btn" id="trace">Tracer un trajet</button><button class="btn" id="share">Copier le lien</button></div>
+  <p class="source">Contient des informations d'<a href="https://prim.iledefrance-mobilites.fr" target="_blank" rel="noopener">Île-de-France Mobilités</a>, mises à disposition aux conditions de la <a href="https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm" target="_blank" rel="noopener">Licence Mobilités</a>. <a href="data/archive/index.json" target="_blank">Données</a></p>
 </section>
 
 <section class="fiche cache" id="fiche" aria-label="Détail d'une rue">
@@ -182,57 +185,31 @@ const mobile = () => matchMedia("(max-width:820px)").matches;
 const Q = new URLSearchParams(location.search);
 const hier = new Date(); hier.setDate(hier.getDate() - 1);
 const S = { mode: Q.get("mode") || "hab", j: +(Q.get("j") ?? jourDe(new Date())), h: +(Q.get("h") ?? new Date().getHours()), sel: Q.get("t"), date: Q.get("d") || ymd(hier) };
-let D = null, demo = false, IDX = null, ARC = {}, LIVE = null, liveDemo = false, map = null, lines = [], traffic = null, timer = null, refresh = null;
+let D = null, IDX = null, ARC = {}, LIVE = null, map = null, lines = [], traffic = null, timer = null, refresh = null;
 
 /* ---------- données ---------- */
 async function getJSON(u) { const r = await fetch(u + "?t=" + Date.now()); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
-function demoData(axes) {
-  const tr = {}, me = {};
-  axes.forEach((a, k) => {
-    tr[a.id] = { ...a };
-    const vers = /paris|porte|pont|quai/i.test((a.sens || "") + a.nom) ? 1 : 0;
-    const f = a.type === "axe majeur" || a.type === "pont" ? 1 : a.type === "quai" ? 0.85 : 0.55;
-    for (let j = 0; j < 7; j++) for (let h = 0; h < 24; h++) {
-      const we = j >= 5 ? 0.45 : 1, ven = j === 4 ? 1.12 : 1;
-      const am = Math.exp(-((h - 8.5) ** 2) / 1.6) * (vers ? 1 : 0.6), pm = Math.exp(-((h - 18) ** 2) / 2.4) * (vers ? 0.65 : 1);
-      const ratio = 1 + f * (we * ven * (am + pm) * 0.8 + Math.exp(-((h - 13) ** 2) / 8) * 0.25 + (j === 5 ? Math.exp(-((h - 16) ** 2) / 10) * 0.5 : 0)) + ((k * 7 + h * 3 + j) % 5) / 40;
-      const vide = Math.round((a.longueur_m_estimee || 800) / 8.5);
-      me[`${a.id}|${j}|${h}`] = { ratio: +ratio.toFixed(2), duree_a_vide_s: vide, duree_s: Math.round(vide * ratio) };
-    }
-  });
-  return { troncons: tr, mesures: me };
-}
-// journée simulée tant qu'aucun relevé réel n'existe
-function demoJour(date) {
-  const j = jourDe(jourDate(date)), rel = {};
-  for (let h = 7; h <= 22; h++) {
-    const r = {};
-    for (const id of Object.keys(D.troncons)) { const m = D.mesures[`${id}|${j}|${h}`]; if (m) { const k = 1 + (((id.length * 13 + h * 7) % 11) - 5) / 40; r[id] = { ...m, ratio: +(m.ratio * k).toFixed(2), duree_s: Math.round(m.duree_s * k) }; } }
-    rel[pad(h) + ":00"] = r;
-  }
-  return { date, releves: rel, demo: true };
-}
 async function chargerJour(date) {
   if (ARC[date]) return ARC[date];
   try { ARC[date] = await getJSON(`data/archive/${date}.json`); }
-  catch { ARC[date] = IDX ? { date, releves: {} } : demoJour(date); }
+  catch { ARC[date] = { date, releves: {} }; }
   return ARC[date];
 }
 async function chargerDirect() {
   try { IDX = await getJSON("data/archive/index.json"); } catch { IDX = null; }
-  try { LIVE = await getJSON("data/dernier.json"); liveDemo = false; }
-  catch { const n = new Date(), j = jourDe(n), h = n.getHours(), m = {}; for (const id of Object.keys(D.troncons)) m[id] = D.mesures[`${id}|${j}|${h}`]; LIVE = { heure: n.toISOString(), mesures: m }; liveDemo = true; }
+  try { LIVE = await getJSON("data/dernier.json"); } catch { LIVE = null; }
   delete ARC[ymd(new Date())];
 }
+const quandDir = () => LIVE ? new Date(LIVE.heure) : new Date();
 const slots = () => Object.keys(ARC[S.date]?.releves || {}).sort();
 const slotHeure = s => +s.slice(0, 2);
 function mesure(id, h = S.h) {
   if (S.mode === "dir") return LIVE?.mesures?.[id];
   if (S.mode === "arc") {
-    // relevés toutes les 2 h : une heure sans relevé prend le plus proche (à 1 h près)
+    // une heure sans mesure prend la plus proche (à 1 h près)
     const r = ARC[S.date]?.releves || {}, ks = Object.keys(r).sort();
     const k = ks.filter(s => slotHeure(s) === h).at(-1) || ks.find(s => slotHeure(s) === h - 1) || ks.find(s => slotHeure(s) === h + 1);
-    return k ? r[k][id] : null;
+    return k ? r[k][id] ?? null : null;
   }
   return D.mesures[`${id}|${S.j}|${h}`];
 }
@@ -261,7 +238,7 @@ function dessiner() {
 
 /* ---------- classement ---------- */
 function moment() {
-  if (S.mode === "dir") return LIVE ? "relevé de " + new Date(LIVE.heure).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "maintenant";
+  if (S.mode === "dir") return LIVE ? "mesure de " + new Date(LIVE.heure).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "maintenant";
   if (S.mode === "arc") return jourDate(S.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ` à ${S.h}h`;
   return `un ${JOURS[S.j]} habituel à ${S.h}h`;
 }
@@ -285,9 +262,9 @@ function fiche() {
   const m = mesure(S.sel);
   $("fx").textContent = m ? "×" + m.ratio.toFixed(2) : "–"; $("fx").style.color = col(m?.ratio);
   $("fniv").textContent = m ? NIV[lvl(m.ratio)] : "Pas de mesure";
-  $("ftxt").textContent = m ? `${cap(moment())} : ${minutes(m.duree_s)} min au lieu de ${minutes(m.duree_a_vide_s)} min sans trafic.` : "";
-  const jj = S.mode === "arc" ? jourDe(jourDate(S.date)) : S.mode === "dir" ? jourDe(new Date()) : S.j;
-  const hc = S.mode === "dir" ? new Date().getHours() : S.h;
+  $("ftxt").textContent = m ? `${cap(moment())} : ${minutes(m.duree_s)} min au lieu de ${minutes(m.duree_a_vide_s)} min quand ça roule bien.${m.n ? ` Mesuré sur ${m.n} bus.` : ""}` : "";
+  const jj = S.mode === "arc" ? jourDe(jourDate(S.date)) : S.mode === "dir" ? jourDe(quandDir()) : S.j;
+  const hc = S.mode === "dir" ? quandDir().getHours() : S.h;
   const vals = [...Array(24).keys()].map(h => S.mode === "arc" ? mesure(S.sel, h)?.ratio : habituel(S.sel, jj, h)?.ratio);
   const mx = Math.max(1.9, ...vals.filter(Boolean));
   $("fbars").innerHTML = vals.map((r, h) => `<div data-h="${h}" class="${h === hc ? "on" : ""}" title="${h}h : ${r ? "×" + r.toFixed(2) : "pas de mesure"}" style="height:${r ? Math.max(4, (r - 1) / (mx - 1) * 100) : 3}%;background:${col(r)}"></div>`).join("");
@@ -308,18 +285,19 @@ function bande() {
   const ctl = $("ctl"), lect = `<button id="play" aria-pressed="${!!timer}" title="Faire défiler la journée">${timer ? "Pause" : "▶ Lecture"}</button>`;
   if (S.mode === "hab") {
     ctl.innerHTML = JOURS.map((d, j) => `<button data-j="${j}" aria-pressed="${j === S.j}" title="${d}">${d.slice(0, 3)}</button>`).join("") + lect;
-    $("jlbl").innerHTML = `${esc(cap(JOURS[S.j]))}<small>trafic habituel selon Google</small>`;
+    $("jlbl").innerHTML = `${esc(cap(JOURS[S.j]))}<small>temps habituel, d'après les horaires des bus</small>`;
   } else if (S.mode === "arc") {
-    const jours = IDX?.jours?.length ? IDX.jours.filter(d => d < ymd(new Date())) : [...Array(6).keys()].map(i => { const d = new Date(); d.setDate(d.getDate() - 1 - i); return ymd(d); }).reverse();
+    const jours = (IDX?.jours || []).some(d => d < ymd(new Date())) ? IDX.jours.filter(d => d < ymd(new Date())) : [...Array(6).keys()].map(i => { const d = new Date(); d.setDate(d.getDate() - 1 - i); return ymd(d); }).reverse();
     ctl.innerHTML = `<button data-dd="-1" aria-label="Jour précédent">‹</button>` + jours.slice(-5).map(d => `<button data-d="${d}" aria-pressed="${d === S.date}">${jourDate(d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</button>`).join("") + `<button data-dd="1" aria-label="Jour suivant">›</button>` + lect;
-    $("jlbl").innerHTML = `${esc(cap(jourDate(S.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })))}<small>${ARC[S.date]?.demo ? "exemple simulé, pas encore de relevé réel" : slots().length + " relevés réels ce jour-là"}</small>`;
+    $("jlbl").innerHTML = `${esc(cap(jourDate(S.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })))}<small>${slots().length ? slots().length + " heures mesurées ce jour-là" : "aucune mesure ce jour-là"}</small>`;
   } else {
     const ago = LIVE ? Math.round((Date.now() - new Date(LIVE.heure)) / 60000) : null;
     ctl.innerHTML = `<button id="rafr">Actualiser</button>`;
-    $("jlbl").innerHTML = liveDemo ? `Couche trafic Google en direct<small>pas encore de relevé automatique : les axes montrent l'habituel</small>` : `Dernier relevé il y a ${ago < 1 ? "moins d'une" : ago} min<small>mise à jour automatique toutes les 5 min</small>`;
+    const age = ago < 1 ? "moins d'une minute" : ago < 90 ? ago + " min" : ago < 2880 ? Math.round(ago / 60) + " h" : Math.round(ago / 1440) + " jours";
+    $("jlbl").innerHTML = LIVE ? `Dernière mesure il y a ${age}<small>nouvelle mesure chaque heure, de 6h30 à 22h30</small>` : `Pas encore de mesure<small>le robot mesure de 6h30 à 22h30</small>`;
   }
-  const hc = S.mode === "dir" ? new Date().getHours() : S.h;
-  $("hnum").textContent = S.mode === "dir" ? new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h") : S.h + "h";
+  const hc = S.mode === "dir" ? quandDir().getHours() : S.h;
+  $("hnum").textContent = S.mode === "dir" ? quandDir().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h") : S.h + "h";
   const cells = [...Array(24).keys()].map(h => { const r = S.mode === "dir" ? (h === hc ? moyenne(h) : null) : moyenne(h); return `<div class="${r ? "" : "vide"}" style="${r ? "background:" + col(r) : ""}" title="${h}h"></div>`; }).join("");
   $("route").innerHTML = `<span class="curseur" style="left:calc(${hc} * 100% / 24)"></span>` + cells;
   $("route").setAttribute("aria-valuenow", hc); $("route").setAttribute("aria-valuetext", hc + " heures");
@@ -329,7 +307,7 @@ $("ctl").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.j) { S.j = +b.dataset.j; rendre(); }
   else if (b.dataset.d) { S.date = b.dataset.d; await chargerJour(S.date); rendre(); }
-  else if (b.dataset.dd) { const d = jourDate(S.date); d.setDate(d.getDate() + +b.dataset.dd); if (ymd(d) >= ymd(new Date())) return toast("Pour aujourd'hui, passez sur « En direct »."); S.date = ymd(d); await chargerJour(S.date); rendre(); }
+  else if (b.dataset.dd) { const d = jourDate(S.date); d.setDate(d.getDate() + +b.dataset.dd); if (ymd(d) >= ymd(new Date())) return toast("Pour aujourd'hui, passez sur « Dernière heure »."); S.date = ymd(d); await chargerJour(S.date); rendre(); }
   else if (b.id === "play") lecture();
   else if (b.id === "rafr") { await chargerDirect(); rendre(); toast("Trafic actualisé."); }
 });
@@ -356,9 +334,7 @@ for (const [b, m] of [["mHab", "hab"], ["mArc", "arc"], ["mDir", "dir"]]) $(b).a
 });
 function bandeau() {
   const msgs = [];
-  if (demo) msgs.push("Exemple simulé : les données Google n'ont pas encore été collectées.");
-  else if (S.mode === "arc" && ARC[S.date]?.demo) msgs.push("Pas encore de relevé réel : la journée affichée est simulée.");
-  if (window.__osm) msgs.push("Carte OpenStreetMap. Ajoutez une clé Google dans config.js pour la carte Google, le direct et le trajet libre.");
+  msgs.push("Trafic mesuré avec les bus : dans un couloir de bus, les voitures peuvent rouler moins bien qu'indiqué.");
   const cle = msgs.join(" ");
   $("bandeauTxt").textContent = cle; $("bandeau").classList.toggle("hide", !msgs.length || bandeau.vu === cle);
 }
@@ -473,12 +449,13 @@ window.initCarte = () => {
 };
 window.gm_authFailure = () => toast("Google a refusé la clé : vérifiez ses restrictions (adresse du site) et l'API Maps JavaScript.");
 (async () => {
-  try { D = await getJSON("data/trafic_boulogne.json"); } catch { demo = true; D = demoData(await getJSON("data/axes_boulogne.json")); }
+  try { D = await getJSON("data/trafic_boulogne.json"); } catch { toast("Données introuvables. Rechargez la page dans quelques minutes."); return; }
   try { IDX = await getJSON("data/archive/index.json"); } catch { IDX = null; }
   if (S.sel && !D.troncons[S.sel]) S.sel = null;
   if (S.mode === "arc") await chargerJour(S.date);
   if (S.mode === "dir") await chargerDirect();
   const key = (window.CLE_GOOGLE || "").trim();
+  $("trace").hidden = !key;
   if (!key) { await osm(); window.initCarte(); return; }
   const s = document.createElement("script");
   s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=fr&region=FR&libraries=geometry&loading=async&callback=initCarte`;

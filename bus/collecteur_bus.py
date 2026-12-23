@@ -4,7 +4,7 @@
 Principe : une photo par minute des bus en route. Quand un arrêt disparaît de la liste d'un bus, le bus vient d'y passer :
 on garde sa dernière heure prévue (précision d'environ une minute). Le temps entre deux arrêts donne le temps de trajet.
 
-Un appel par minute, à surveiller avec le quota gratuit de 1 000 appels par jour.
+Environ un appel par minute de 6h30 à 22h30, sous le quota gratuit de 1 000 appels par jour.
   python3 bus/collecteur_bus.py --minutes 90
 Écrit bus/passages/AAAA-MM-JJ.csv (date de Paris) : heure;ligne;course;arret_id;arret
 """
@@ -22,11 +22,12 @@ sys.path.insert(0, ICI)
 import sonde_bus as sonde  # noqa: E402
 
 PARIS = ZoneInfo("Europe/Paris")
+INTERVALLE = 62  # secondes entre deux photos : 16 h par jour = 930 appels, sous le quota de 1 000
 RETARD_MAX, AVANCE_MAX = 240, 75  # secondes entre l'heure prévue et la dernière photo où l'arrêt était encore annoncé
 
 
 def photo(courses, arrets):
-    """{(course, arrêt): (heure prévue, ligne)} pour les arrêts de Boulogne. Garde la première heure si l'arrêt est annoncé deux fois."""
+    """{(course, arrêt): (heure prévue, ligne)} pour les arrêts suivis. Garde la première heure si l'arrêt est annoncé deux fois."""
     vue = {}
     for c in courses:
         course = sonde.ref(c.get("DatedVehicleJourneyRef"))
@@ -50,19 +51,27 @@ def passages(avant, heure_avant, apres):
     return sorted(res)
 
 
+def dans_plage(plage):
+    if not plage:
+        return True
+    debut, fin = plage.split("-")
+    return debut <= dt.datetime.now(PARIS).strftime("%H:%M") < fin
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--minutes", type=int, default=60)
+    p.add_argument("--plage", default="", help="heures de Paris où mesurer, ex. 06:30-22:30 (défaut : toujours)")
     a = p.parse_args()
     cle = os.environ.get("PRIM_API_KEY", "").strip()
     if not cle:
         sys.exit("Ajoutez le secret GitHub PRIM_API_KEY (jeton du portail PRIM).")
-    with open(os.path.join(ICI, "arrets_boulogne.json"), encoding="utf-8") as f:
-        arrets = json.load(f)
+    with open(os.path.join(ICI, "axes_bus.json"), encoding="utf-8") as f:
+        arrets = json.load(f)["arrets"]
     os.makedirs(os.path.join(ICI, "passages"), exist_ok=True)
     fin = time.monotonic() + a.minutes * 60
     avant, heure_avant, total, rates = None, None, 0, 0
-    while time.monotonic() < fin:
+    while time.monotonic() < fin and dans_plage(a.plage):
         debut = time.monotonic()
         try:
             maintenant = dt.datetime.now(dt.timezone.utc)
@@ -83,10 +92,10 @@ def main():
                     w = csv.writer(f, delimiter=";")
                     if neuf:
                         w.writerow(["heure", "ligne", "course", "arret_id", "arret"])
-                    w.writerow([h.strftime("%H:%M:%S"), ligne, course, arret, arrets[arret]["nom"]])
+                    w.writerow([h.strftime("%H:%M:%S"), ligne, course.split("::")[-1], arret, arrets[arret]])
                 total += 1
         avant, heure_avant = vue, maintenant
-        time.sleep(max(0, 60 - (time.monotonic() - debut)))
+        time.sleep(max(0, INTERVALLE - (time.monotonic() - debut)))
     print(f"{total} passages de bus enregistrés, {rates} photos ratées")
 
 

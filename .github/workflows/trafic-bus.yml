@@ -1,0 +1,74 @@
+# Robot du trafic de Boulogne. De 6h30 à 22h30 (heure de Paris), il suit les bus en continu et met l'app à jour toutes les heures.
+# Il lui faut le secret PRIM_API_KEY et un dépôt public : GitHub ne limite pas les minutes des dépôts publics,
+# alors qu'un dépôt privé épuiserait ses minutes gratuites en deux ou trois jours. Tant que le dépôt est privé, seul le lancement à la main mesure.
+name: Trafic par les bus
+on:
+  schedule:
+    - cron: "7,37 * * * *"     # une mesure attend toujours la fin de la précédente
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Durée de la mesure en minutes"
+        default: "58"
+  public: {}
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    outputs:
+      public: ${{ steps.v.outputs.public }}
+    steps:
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "public=$(gh api "repos/$GITHUB_REPOSITORY" -q '.private | not')" >> "$GITHUB_OUTPUT"
+  mesure:
+    needs: garde
+    if: github.event_name == 'workflow_dispatch' || (github.event_name != 'push' && needs.garde.outputs.public == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    concurrency:
+      group: mesure-bus
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Suivre les bus
+        run: python3 -u bus/collecteur_bus.py --minutes "${MINUTES:-58}" --plage "$PLAGE"
+        env:
+          MINUTES: ${{ inputs.minutes }}
+          PLAGE: ${{ github.event_name != 'workflow_dispatch' && '06:30-22:30' || '' }}
+          PRIM_API_KEY: ${{ secrets.PRIM_API_KEY }}
+      - name: Calculer le trafic et enregistrer
+        run: |
+          python3 bus/analyser_bus.py
+          git config user.name "robot-trafic"
+          git config user.email "robot-trafic@users.noreply.github.com"
+          git add site/data
+          if [ -d bus/passages ]; then git add bus/passages; fi
+          git diff --cached --quiet || git commit -m "Trafic du $(TZ=Europe/Paris date '+%Y-%m-%d %H:%M')"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  site:
+    needs: [garde, mesure]
+    if: always() && needs.mesure.result != 'failure' && needs.mesure.result != 'cancelled' && needs.garde.outputs.public == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: site
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

@@ -342,13 +342,14 @@ def exporter_bot(data, maintenant=None):
                     "ratio": m["ratio"],
                     "niveau": niveau(m["ratio"]),
                     "vitesse_kmh": m.get("vitesse_kmh"),
+                    "nombre_de_bus": m.get("n"),
                 })
         for axe in axes.values():
             axe["pire_heure"] = max(axe["releves"], key=lambda r: r["ratio"])["heure"]
             axe["meilleure_heure"] = min(axe["releves"], key=lambda r: r["ratio"])["heure"]
         return {
             "date": date.isoformat(), "jour": JOURS[date.weekday()], "disponible": bool(axes),
-            "message": "Vrais relevés Google, heure de Paris." if axes else "Aucun relevé pour cette date.",
+            "message": "Temps mesurés avec les bus, heure de Paris. Source : Île-de-France Mobilités, Licence Mobilités." if axes else "Aucun relevé pour cette date.",
             "heures_relevees": sorted(releves), "axes": list(axes.values()),
         }
 

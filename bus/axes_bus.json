@@ -1,0 +1,958 @@
+{
+ "arrets": {
+  "18716": "Gallieni",
+  "18717": "Gallieni",
+  "20469": "Pont de Billancourt",
+  "22548": "Église",
+  "23784": "Porte de Saint-Cloud - Métro",
+  "24017": "La Tourelle",
+  "24019": "La Tourelle",
+  "24034": "Marcel Sembat",
+  "24042": "Danjou",
+  "24484": "Pont de Sèvres",
+  "24901": "André Morizet",
+  "24918": "Parc de Saint-Cloud",
+  "25421": "Rhin et Danube - Métro",
+  "25422": "Jean Jaurès",
+  "25424": "Jean Jaurès",
+  "25509": "Henri Martin",
+  "25516": "Porte de Saint-Cloud",
+  "25542": "Route de la Reine - Jean Jaurès",
+  "25545": "Route de la Reine - Jean Jaurès",
+  "25974": "Stade",
+  "25976": "Maréchal Juin",
+  "25977": "Stade",
+  "27091": "Pont de Saint-Cloud - Albert Kahn",
+  "28121": "Dôme",
+  "28122": "Pont de Billancourt",
+  "28123": "Église",
+  "28125": "Jean Jaurès - Métro",
+  "28129": "Marcel Sembat",
+  "28130": "Route de la Reine - Jean Jaurès",
+  "28749": "Rhin et Danube",
+  "28750": "Danjou",
+  "29012": "Rue de Seine",
+  "34240": "Église",
+  "34241": "Église",
+  "35144": "Dôme",
+  "37127": "Porte Molitor",
+  "37129": "Rhin et Danube - Métro",
+  "37135": "Parc de Saint-Cloud",
+  "37719": "Porte de Saint-Cloud",
+  "37783": "Parc de Saint-Cloud",
+  "37784": "Parc de Saint-Cloud",
+  "39564": "Porte Molitor",
+  "39565": "Jean Jaurès - Métro",
+  "40211": "Pont de Sèvres",
+  "40608": "Marcel Sembat",
+  "40807": "Pont de Billancourt",
+  "40817": "Rue de Seine",
+  "40824": "Hôtel de Ville",
+  "41286": "Marcel Sembat",
+  "420439": "Rhin et Danube - Métro",
+  "420440": "Rhin et Danube - Métro",
+  "420443": "Porte de Saint-Cloud",
+  "427159": "Pont de Saint-Cloud - Albert Kahn",
+  "427165": "Escudier",
+  "427167": "Escudier",
+  "427168": "Rhin et Danube - Musée Albert Kahn",
+  "427169": "Rhin et Danube - Musée Albert Kahn",
+  "427194": "André Morizet",
+  "427195": "Silly - Gallieni",
+  "427196": "Silly - Gallieni",
+  "427199": "Rhin et Danube",
+  "427201": "Yves Kermen",
+  "427202": "Yves Kermen",
+  "427233": "Rhin et Danube - Béranger",
+  "427234": "Rhin et Danube - Béranger",
+  "427768": "Porte de Saint-Cloud - Métro",
+  "460597": "Quai du Point du Jour",
+  "462764": "Place Jules Guesde",
+  "463527": "Place Jules Guesde",
+  "463531": "Porte de Saint-Cloud",
+  "474434": "Parc de Saint-Cloud",
+  "478511": "Parc de Saint-Cloud",
+  "488349": "Marcel Sembat",
+  "493349": "Pont de Sèvres",
+  "493435": "Parc de Saint-Cloud",
+  "493966": "Pont de Sèvres",
+  "495016": "Parc de Billancourt",
+  "495022": "Parc de Billancourt",
+  "7831": "Pont de Billancourt",
+  "7832": "Marcel Sembat",
+  "7839": "Quai du Point du Jour",
+  "8012": "Pont de Sèvres",
+  "8013": "Pont de Sèvres",
+  "8101": "Musée de Sèvres",
+  "8125": "Henri Martin",
+  "9271": "Hôtel de Ville de Boulogne-Billancourt",
+  "9978": "Musée de Sèvres"
+ },
+ "axes": [
+  {
+   "id": "pont-st-cloud-vers-boulogne",
+   "nom": "Pont de Saint-Cloud",
+   "sens": "vers Boulogne",
+   "quartier": "Pont de Saint-Cloud",
+   "type": "pont",
+   "departs": [
+    "24918",
+    "37135",
+    "37783",
+    "474434",
+    "478511"
+   ],
+   "arrivees": [
+    "27091"
+   ],
+   "via": [],
+   "longueur_m": 910,
+   "polyline": "ysbiH}_qLrCl@Z?ZSJ?LJFHDHRl@?x@DVFVjA`BVLd@Fj@GXQRQVe@FWDaA@YGa@UWSImCi@KYEWAS^uLFi@JaDj@qH",
+   "origine": {
+    "lat": 48.843014,
+    "lng": 2.22223
+   },
+   "destination": {
+    "lat": 48.840855,
+    "lng": 2.227207
+   },
+   "duree_a_vide_s": 196
+  },
+  {
+   "id": "pont-st-cloud-vers-st-cloud",
+   "nom": "Pont de Saint-Cloud",
+   "sens": "vers Saint-Cloud",
+   "quartier": "Pont de Saint-Cloud",
+   "type": "pont",
+   "departs": [
+    "427159"
+   ],
+   "arrivees": [
+    "37784",
+    "474434",
+    "493435"
+   ],
+   "via": [],
+   "longueur_m": 655,
+   "polyline": "sgbiH{|qL??W`D@VGt@Cz@ExA]vLIh@S\\IFE@I@_EeA}@UYKgAUQDGTH`@Lf@PLfAT",
+   "origine": {
+    "lat": 48.841057,
+    "lng": 2.226865
+   },
+   "destination": {
+    "lat": 48.843014,
+    "lng": 2.22223
+   },
+   "duree_a_vide_s": 143
+  },
+  {
+   "id": "pont-sevres-vers-boulogne",
+   "nom": "Pont de Sèvres",
+   "sens": "vers Boulogne",
+   "quartier": "Pont de Sèvres",
+   "type": "pont",
+   "departs": [
+    "9978"
+   ],
+   "arrivees": [
+    "24484"
+   ],
+   "via": [],
+   "longueur_m": 602,
+   "polyline": "}p_iH}fqL??Dq@Ho@TsASgAO]MOOIu@KKCSO_@o@_EgRG_@E_@IgAM[S_@q@_D",
+   "origine": {
+    "lat": 48.82719,
+    "lng": 2.223347
+   },
+   "destination": {
+    "lat": 48.829418,
+    "lng": 2.230157
+   },
+   "duree_a_vide_s": 105
+  },
+  {
+   "id": "pont-sevres-vers-sevres",
+   "nom": "Pont de Sèvres",
+   "sens": "vers Sèvres",
+   "quartier": "Pont de Sèvres",
+   "type": "pont",
+   "departs": [
+    "40211",
+    "493349",
+    "8012",
+    "8013"
+   ],
+   "arrivees": [
+    "8101"
+   ],
+   "via": [],
+   "longueur_m": 461,
+   "polyline": "c``iHmsrLfAjFRfADb@Vv@dFbV",
+   "origine": {
+    "lat": 48.82962,
+    "lng": 2.230467
+   },
+   "destination": {
+    "lat": 48.827862,
+    "lng": 2.224766
+   },
+   "duree_a_vide_s": 81
+  },
+  {
+   "id": "reine-ouest-vers-centre",
+   "nom": "Route de la Reine (ouest)",
+   "sens": "vers Bd Jean-Jaurès et Paris",
+   "quartier": "Rhin et Danube",
+   "type": "axe majeur",
+   "departs": [
+    "420439"
+   ],
+   "arrivees": [
+    "25542"
+   ],
+   "via": [],
+   "longueur_m": 817,
+   "polyline": "udbiHkmrL??b@eKGa@n@_P??@[LoCJ_AFuA@}AHoBJo@DqA?kAV{GLs@LcD",
+   "origine": {
+    "lat": 48.840588,
+    "lng": 2.229498
+   },
+   "destination": {
+    "lat": 48.839619,
+    "lng": 2.240507
+   },
+   "duree_a_vide_s": 220
+  },
+  {
+   "id": "reine-ouest-vers-pont-st-cloud",
+   "nom": "Route de la Reine (ouest)",
+   "sens": "vers Pont de Saint-Cloud",
+   "quartier": "Rhin et Danube",
+   "type": "axe majeur",
+   "departs": [
+    "25545"
+   ],
+   "arrivees": [
+    "420440"
+   ],
+   "via": [],
+   "longueur_m": 715,
+   "polyline": "q_biHujtL??UbGM|@EnA@~@InBMjAG|A?hAMnC??q@zPI\\a@dJ",
+   "origine": {
+    "lat": 48.839767,
+    "lng": 2.23931
+   },
+   "destination": {
+    "lat": 48.840672,
+    "lng": 2.229683
+   },
+   "duree_a_vide_s": 180
+  },
+  {
+   "id": "reine-est-vers-paris",
+   "nom": "Route de la Reine (est)",
+   "sens": "vers Porte de Saint-Cloud",
+   "quartier": "Victor Hugo",
+   "type": "axe majeur",
+   "departs": [
+    "25542"
+   ],
+   "arrivees": [
+    "25516"
+   ],
+   "via": [
+    "24017"
+   ],
+   "longueur_m": 1118,
+   "polyline": "s~aiHertL??Cm@T{FLcAFqA@uABm@Hg@FaBA{@\\wHDwA??DuAt@eQLyAJmBBm@Cm@@k@??DeAHYDYDi@DcA?o@Am@ToEJuC@eAFmA",
+   "origine": {
+    "lat": 48.839619,
+    "lng": 2.240507
+   },
+   "destination": {
+    "lat": 48.83831,
+    "lng": 2.255576
+   },
+   "duree_a_vide_s": 248
+  },
+  {
+   "id": "reine-est-vers-jean-jaures",
+   "nom": "Route de la Reine (est)",
+   "sens": "vers Bd Jean-Jaurès",
+   "quartier": "Victor Hugo",
+   "type": "axe majeur",
+   "departs": [
+    "420443"
+   ],
+   "arrivees": [
+    "25545"
+   ],
+   "via": [
+    "24019"
+   ],
+   "longueur_m": 1238,
+   "polyline": "mvaiHmrwLOlA??CNa@rAIjAMfCFJNx@@~@IlDGxA?f@GpBIj@Af@??ItBCxAu@dQEtA??EvA]vHIt@GpA@|@Cl@M~@I`B?hAUzFKdAK~B?R?j@AV",
+   "origine": {
+    "lat": 48.83831,
+    "lng": 2.255907
+   },
+   "destination": {
+    "lat": 48.839767,
+    "lng": 2.23931
+   },
+   "duree_a_vide_s": 203
+  },
+  {
+   "id": "vaillant-vers-paris",
+   "nom": "Avenue Édouard-Vaillant",
+   "sens": "vers Porte de Saint-Cloud",
+   "quartier": "Marcel Sembat",
+   "type": "axe majeur",
+   "departs": [
+    "40608",
+    "41286"
+   ],
+   "arrivees": [
+    "37719",
+    "463531"
+   ],
+   "via": [
+    "25509"
+   ],
+   "longueur_m": 1035,
+   "polyline": "kz`iHqjuL??s@oD[y@sBqJ??kBwIe@gCWeAeBeI??kAqFa@eCMm@FkBNkCJqAToARs@HQu@_@qA[",
+   "origine": {
+    "lat": 48.833817,
+    "lng": 2.244414
+   },
+   "destination": {
+    "lat": 48.837025,
+    "lng": 2.256618
+   },
+   "duree_a_vide_s": 286
+  },
+  {
+   "id": "vaillant-vers-marcel-sembat",
+   "nom": "Avenue Édouard-Vaillant",
+   "sens": "vers Marcel Sembat",
+   "quartier": "Marcel Sembat",
+   "type": "axe majeur",
+   "departs": [
+    "37719",
+    "420443"
+   ],
+   "arrivees": [
+    "488349",
+    "7832"
+   ],
+   "via": [
+    "8125"
+   ],
+   "longueur_m": 1237,
+   "polyline": "mvaiHmrwLOlA??CNa@rAIjAMfCv@YHEn@QVErDx@XJNLZbAvAvG??rArG\\pBh@jCNx@VlA\\bANn@f@~B??vAxGBf@fC|LADAVBRDHDFDBF@F?FCDCDIDO",
+   "origine": {
+    "lat": 48.83831,
+    "lng": 2.255907
+   },
+   "destination": {
+    "lat": 48.833473,
+    "lng": 2.243487
+   },
+   "duree_a_vide_s": 288
+  },
+  {
+   "id": "jaures-nord-vers-reine",
+   "nom": "Boulevard Jean-Jaurès (nord)",
+   "sens": "vers Route de la Reine",
+   "quartier": "Église - Jean Jaurès",
+   "type": "axe majeur",
+   "departs": [
+    "28123"
+   ],
+   "arrivees": [
+    "25542"
+   ],
+   "via": [
+    "39565"
+   ],
+   "longueur_m": 741,
+   "polyline": "_dciHy|sL??nBY~B}@~CeABALKNE`@Q??zCuAz@e@zAo@??vAm@|BiApAQbASj@GJuC",
+   "origine": {
+    "lat": 48.845604,
+    "lng": 2.237086
+   },
+   "destination": {
+    "lat": 48.839619,
+    "lng": 2.240507
+   },
+   "duree_a_vide_s": 240
+  },
+  {
+   "id": "jaures-nord-vers-eglise",
+   "nom": "Boulevard Jean-Jaurès (nord)",
+   "sens": "vers l'Église",
+   "quartier": "Église - Jean Jaurès",
+   "type": "axe majeur",
+   "departs": [
+    "28130"
+   ],
+   "arrivees": [
+    "22548"
+   ],
+   "via": [
+    "28125"
+   ],
+   "longueur_m": 722,
+   "polyline": "{`biHkntL??w@ZkEvBsD|A{@d@??}DfBODMJcDfA??_C|@eDf@_AJ",
+   "origine": {
+    "lat": 48.839981,
+    "lng": 2.239903
+   },
+   "destination": {
+    "lat": 48.846191,
+    "lng": 2.236957
+   },
+   "duree_a_vide_s": 272
+  },
+  {
+   "id": "jaures-sud-vers-pont-billancourt",
+   "nom": "Boulevard Jean-Jaurès (sud)",
+   "sens": "vers Pont de Billancourt",
+   "quartier": "Point du Jour",
+   "type": "axe majeur",
+   "departs": [
+    "28129"
+   ],
+   "arrivees": [
+    "28122"
+   ],
+   "via": [
+    "28121"
+   ],
+   "longueur_m": 865,
+   "polyline": "wu`iH}fuL??rN{G??x@a@|FiCb@Sl@Y??pCwAhLkF",
+   "origine": {
+    "lat": 48.83308,
+    "lng": 2.243828
+   },
+   "destination": {
+    "lat": 48.825752,
+    "lng": 2.247957
+   },
+   "duree_a_vide_s": 285
+  },
+  {
+   "id": "jaures-sud-vers-sembat",
+   "nom": "Boulevard Jean-Jaurès (sud)",
+   "sens": "vers Marcel Sembat",
+   "quartier": "Point du Jour",
+   "type": "axe majeur",
+   "departs": [
+    "40807"
+   ],
+   "arrivees": [
+    "24034"
+   ],
+   "via": [
+    "35144"
+   ],
+   "longueur_m": 1021,
+   "polyline": "ai_iHc`vL??eKvEqCvAm@Xc@RUJ??gF|By@`@wAp@??iNvGAKCKEGEEEAGAG@GBEFGNAVBR_@RsAn@",
+   "origine": {
+    "lat": 48.825932,
+    "lng": 2.24786
+   },
+   "destination": {
+    "lat": 48.834354,
+    "lng": 2.2431
+   },
+   "duree_a_vide_s": 300
+  },
+  {
+   "id": "morizet-vers-sembat",
+   "nom": "Avenue André-Morizet",
+   "sens": "vers Marcel Sembat",
+   "quartier": "Hôtel de Ville",
+   "type": "axe majeur",
+   "departs": [
+    "427199"
+   ],
+   "arrivees": [
+    "40608"
+   ],
+   "via": [
+    "9271"
+   ],
+   "longueur_m": 1224,
+   "polyline": "ecbiHwkrLFO??n@kBLKv@oBPy@lJ_W??lDuJnCcJbBgGJ]??fAuDv@_CpAmCrBqD",
+   "origine": {
+    "lat": 48.840351,
+    "lng": 2.229236
+   },
+   "destination": {
+    "lat": 48.834023,
+    "lng": 2.242883
+   },
+   "duree_a_vide_s": 300
+  },
+  {
+   "id": "morizet-vers-rhin-danube",
+   "nom": "Avenue André-Morizet",
+   "sens": "vers Rhin et Danube",
+   "quartier": "Hôtel de Ville",
+   "type": "axe majeur",
+   "departs": [
+    "7832"
+   ],
+   "arrivees": [
+    "28749"
+   ],
+   "via": [
+    "40824"
+   ],
+   "longueur_m": 1183,
+   "polyline": "_}`iH{~tL??gAlBqAlCm@`AOd@cAjDALGp@W~@??kAfEoCbJuFlO??eHfR_@t@c@nASn@o@jB",
+   "origine": {
+    "lat": 48.83424,
+    "lng": 2.242545
+   },
+   "destination": {
+    "lat": 48.840313,
+    "lng": 2.229324
+   },
+   "duree_a_vide_s": 249
+  },
+  {
+   "id": "jbc-vers-rhin-danube",
+   "nom": "Avenue Jean-Baptiste-Clément",
+   "sens": "vers Rhin et Danube",
+   "quartier": "Église - Albert Kahn",
+   "type": "axe majeur",
+   "departs": [
+    "34240"
+   ],
+   "arrivees": [
+    "427168"
+   ],
+   "via": [
+    "427165"
+   ],
+   "longueur_m": 671,
+   "polyline": "cdciHqxsL??pDjKlCjHPb@n@dAvAtB??fIxL",
+   "origine": {
+    "lat": 48.845615,
+    "lng": 2.23641
+   },
+   "destination": {
+    "lat": 48.841614,
+    "lng": 2.229602
+   },
+   "duree_a_vide_s": 120
+  },
+  {
+   "id": "jbc-vers-eglise",
+   "nom": "Avenue Jean-Baptiste-Clément",
+   "sens": "vers l'Église",
+   "quartier": "Église - Albert Kahn",
+   "type": "axe majeur",
+   "departs": [
+    "427169"
+   ],
+   "arrivees": [
+    "34241"
+   ],
+   "via": [
+    "427167"
+   ],
+   "longueur_m": 797,
+   "polyline": "uhbiHakrL??GKMG}LyQ??W_@o@eAQc@mCkHyCuI{AyE",
+   "origine": {
+    "lat": 48.841228,
+    "lng": 2.229134
+   },
+   "destination": {
+    "lat": 48.845959,
+    "lng": 2.23723
+   },
+   "duree_a_vide_s": 144
+  },
+  {
+   "id": "gallieni-reine-vers-sembat",
+   "nom": "Route de la Reine à Marcel Sembat (arrêt Gallieni)",
+   "sens": "vers Marcel Sembat",
+   "quartier": "Centre-ville",
+   "type": "traversée",
+   "departs": [
+    "25542"
+   ],
+   "arrivees": [
+    "28129"
+   ],
+   "via": [
+    "18717"
+   ],
+   "longueur_m": 1214,
+   "polyline": "s~aiHertL??Cm@T{FLcAFqA@uABm@Hg@FaBA{@\\wHDwA??DuAxKtF??`@PtBfAp@ZlCpA\\TvGdDAVBRDHDFDBF@F?FCDCDIDO?M?GlAm@",
+   "origine": {
+    "lat": 48.839619,
+    "lng": 2.240507
+   },
+   "destination": {
+    "lat": 48.83308,
+    "lng": 2.243828
+   },
+   "duree_a_vide_s": 230
+  },
+  {
+   "id": "gallieni-reine-vers-reine",
+   "nom": "Route de la Reine à Marcel Sembat (arrêt Gallieni)",
+   "sens": "vers Route de la Reine",
+   "quartier": "Centre-ville",
+   "type": "traversée",
+   "departs": [
+    "24034"
+   ],
+   "arrivees": [
+    "28130"
+   ],
+   "via": [
+    "18716"
+   ],
+   "longueur_m": 665,
+   "polyline": "u}`iHkbuL??_EjBgErBaBt@_Bv@??wDfBE?eBz@uDdBaAf@",
+   "origine": {
+    "lat": 48.834354,
+    "lng": 2.2431
+   },
+   "destination": {
+    "lat": 48.839981,
+    "lng": 2.239903
+   },
+   "duree_a_vide_s": 163
+  },
+  {
+   "id": "ouest-vers-pont-sevres",
+   "nom": "Rhin et Danube à Pont de Sèvres (arrêt Stade)",
+   "sens": "vers Pont de Sèvres",
+   "quartier": "Stade - Maréchal Juin",
+   "type": "traversée",
+   "departs": [
+    "427233"
+   ],
+   "arrivees": [
+    "493966"
+   ],
+   "via": [
+    "25974"
+   ],
+   "longueur_m": 1124,
+   "polyline": "s_biH_grL??rNhB`@@??dG@h@@fBWd@K??VGfKiELGbA]XQ`DqCt@m@??hC_CdA}@",
+   "origine": {
+    "lat": 48.839779,
+    "lng": 2.228479
+   },
+   "destination": {
+    "lat": 48.830139,
+    "lng": 2.231341
+   },
+   "duree_a_vide_s": 276
+  },
+  {
+   "id": "ouest-vers-rhin-danube",
+   "nom": "Rhin et Danube à Pont de Sèvres (arrêt Stade)",
+   "sens": "vers Rhin et Danube",
+   "quartier": "Stade - Maréchal Juin",
+   "type": "traversée",
+   "departs": [
+    "25976"
+   ],
+   "arrivees": [
+    "427234"
+   ],
+   "via": [
+    "25977"
+   ],
+   "longueur_m": 988,
+   "polyline": "qk`iHoqrL??aDpCYPcA\\MFgKhE}@Rg@H??_ALi@AgHC}AQk@K??aLwA",
+   "origine": {
+    "lat": 48.831448,
+    "lng": 2.230159
+   },
+   "destination": {
+    "lat": 48.840065,
+    "lng": 2.228537
+   },
+   "duree_a_vide_s": 300
+  },
+  {
+   "id": "nord-vers-molitor",
+   "nom": "Rhin et Danube à Porte Molitor (arrêt Jean Jaurès)",
+   "sens": "vers Porte Molitor",
+   "quartier": "Boulogne nord",
+   "type": "traversée",
+   "departs": [
+    "25421"
+   ],
+   "arrivees": [
+    "37127"
+   ],
+   "via": [
+    "25422"
+   ],
+   "longueur_m": 2065,
+   "polyline": "mgbiHgorL??iAqICeA??MmDBKAUEMCuA@O?s@CUKqD?[C{A??CkBEkFEk@eAoJ??]_DcCcT??_AgIe@sEFI@G@MCSAIEIOBK_A??cC{RkAeJ??aCqR?sBA}@i@m@SSwAg@",
+   "origine": {
+    "lat": 48.84103,
+    "lng": 2.229801
+   },
+   "destination": {
+    "lat": 48.845963,
+    "lng": 2.256156
+   },
+   "duree_a_vide_s": 540
+  },
+  {
+   "id": "nord-vers-rhin-danube",
+   "nom": "Rhin et Danube à Porte Molitor (arrêt Jean Jaurès)",
+   "sens": "vers Rhin et Danube",
+   "quartier": "Boulogne nord",
+   "type": "traversée",
+   "departs": [
+    "39564"
+   ],
+   "arrivees": [
+    "37129"
+   ],
+   "via": [
+    "25424"
+   ],
+   "longueur_m": 1999,
+   "polyline": "}bciHgowL??AjAFPHPBDXLxC`V??r@tFbCzR??J~@EDCF?HD\\BHFBF?d@rE~@fI??bCbTv@nH??j@~EDj@DjFBbA??BbC?ZJpDEd@@f@DJBtAAL@TBJLlD??BdAzAdL",
+   "origine": {
+    "lat": 48.845428,
+    "lng": 2.255395
+   },
+   "destination": {
+    "lat": 48.840939,
+    "lng": 2.229378
+   },
+   "duree_a_vide_s": 480
+  },
+  {
+   "id": "silly-vers-kermen",
+   "nom": "Rhin et Danube à Yves Kermen (arrêt Silly - Gallieni)",
+   "sens": "vers Yves Kermen",
+   "quartier": "Silly - Gallieni",
+   "type": "traversée",
+   "departs": [
+    "427194"
+   ],
+   "arrivees": [
+    "427201"
+   ],
+   "via": [
+    "427195"
+   ],
+   "longueur_m": 1048,
+   "polyline": "axaiH}}rL??`AG~IYhAG??~AGXGv@W??f@Sn@[bEuApAe@t@UlDkA??d@O`F}BZQR@rAs@^Wd@e@V]`@y@HS",
+   "origine": {
+    "lat": 48.83857,
+    "lng": 2.232147
+   },
+   "destination": {
+    "lat": 48.829578,
+    "lng": 2.235813
+   },
+   "duree_a_vide_s": 240
+  },
+  {
+   "id": "silly-vers-rhin-danube",
+   "nom": "Rhin et Danube à Yves Kermen (arrêt Silly - Gallieni)",
+   "sens": "vers Rhin et Danube",
+   "quartier": "Silly - Gallieni",
+   "type": "traversée",
+   "departs": [
+    "427202"
+   ],
+   "arrivees": [
+    "24901"
+   ],
+   "via": [
+    "427196"
+   ],
+   "longueur_m": 913,
+   "polyline": "id`iHgpsL??uAt@MRcEnB??y@^sEzAu@TqAd@cEtAo@Zg@R??w@VYFiDN??_JX",
+   "origine": {
+    "lat": 48.830288,
+    "lng": 2.235078
+   },
+   "destination": {
+    "lat": 48.838242,
+    "lng": 2.232194
+   },
+   "duree_a_vide_s": 240
+  },
+  {
+   "id": "guesde-vers-sembat",
+   "nom": "Parc de Billancourt à Marcel Sembat",
+   "sens": "vers Marcel Sembat",
+   "quartier": "Billancourt",
+   "type": "traversée",
+   "departs": [
+    "495016"
+   ],
+   "arrivees": [
+    "41286"
+   ],
+   "via": [
+    "463527"
+   ],
+   "longueur_m": 1233,
+   "polyline": "we_iHobtL_@O??OG_@IOIFKBSBQ@e@F[dAgD?[AKIWEKIKcB}AOGKEcD{C??i@g@MSOc@O[MGcTi@m@C??y@E_@IyBgAaAi@iCkAa@USK?MASCKEGEEEAGAe@wB",
+   "origine": {
+    "lat": 48.825405,
+    "lng": 2.237996
+   },
+   "destination": {
+    "lat": 48.833817,
+    "lng": 2.244414
+   },
+   "duree_a_vide_s": 300
+  },
+  {
+   "id": "guesde-vers-parc",
+   "nom": "Parc de Billancourt à Marcel Sembat",
+   "sens": "vers Parc de Billancourt",
+   "quartier": "Billancourt",
+   "type": "traversée",
+   "departs": [
+    "488349"
+   ],
+   "arrivees": [
+    "495022"
+   ],
+   "via": [
+    "462764"
+   ],
+   "longueur_m": 1121,
+   "polyline": "ex`iHyduL?M?GlAm@??~C{AlC~J^Hx@D??l@BbTh@LFNZNb@LRh@f@??bDzCJDNFbB|AHJDJHV@J?Zw@fC",
+   "origine": {
+    "lat": 48.833473,
+    "lng": 2.243487
+   },
+   "destination": {
+    "lat": 48.825684,
+    "lng": 2.238962
+   },
+   "duree_a_vide_s": 300
+  },
+  {
+   "id": "point-du-jour-vers-issy",
+   "nom": "Marcel Sembat à Quai du Point du Jour (arrêt Danjou)",
+   "sens": "vers le quai et Issy",
+   "quartier": "Point du Jour",
+   "type": "traversée",
+   "departs": [
+    "40608"
+   ],
+   "arrivees": [
+    "7839"
+   ],
+   "via": [
+    "28750"
+   ],
+   "longueur_m": 1166,
+   "polyline": "s{`iH_auL??^o@\\m@DBF@F?FCDCDIDO?MASCKEGBs@bBcMJaA^eH??pA_VHu@`@qCh@mD??t@iFL[\\aCBKHc@`@aDZyBVsA",
+   "origine": {
+    "lat": 48.834023,
+    "lng": 2.242883
+   },
+   "destination": {
+    "lat": 48.830963,
+    "lng": 2.257674
+   },
+   "duree_a_vide_s": 313
+  },
+  {
+   "id": "point-du-jour-vers-sembat",
+   "nom": "Marcel Sembat à Quai du Point du Jour (arrêt Danjou)",
+   "sens": "vers Marcel Sembat",
+   "quartier": "Point du Jour",
+   "type": "traversée",
+   "departs": [
+    "460597"
+   ],
+   "arrivees": [
+    "7832"
+   ],
+   "via": [
+    "24042"
+   ],
+   "longueur_m": 1132,
+   "polyline": "mj`iHwxwL??_@zCGf@g@~DAb@eApHYdBU|A??Kr@It@_BbZ??Q`DK`AcBbMOj@GAG@GBEFGNAVBRDHDFiB`D",
+   "origine": {
+    "lat": 48.831268,
+    "lng": 2.256921
+   },
+   "destination": {
+    "lat": 48.83424,
+    "lng": 2.242545
+   },
+   "duree_a_vide_s": 330
+  },
+  {
+   "id": "seine-vers-paris",
+   "nom": "Pont de Billancourt à Porte de Saint-Cloud (arrêt Rue de Seine)",
+   "sens": "vers Porte de Saint-Cloud",
+   "quartier": "Point du Jour",
+   "type": "traversée",
+   "departs": [
+    "20469"
+   ],
+   "arrivees": [
+    "23784"
+   ],
+   "via": [
+    "40817"
+   ],
+   "longueur_m": 1430,
+   "polyline": "mh_iHsevL??yCgB{A_AgHmE??cFyCwByAkEgCuDcCeAk@??w@e@qHuEm@c@??eCiBsBqAq@_Ao@m@u@_@qA[[LO^U`@SX",
+   "origine": {
+    "lat": 48.825832,
+    "lng": 2.248736
+   },
+   "destination": {
+    "lat": 48.837448,
+    "lng": 2.256094
+   },
+   "duree_a_vide_s": 336
+  },
+  {
+   "id": "seine-vers-pont-billancourt",
+   "nom": "Pont de Billancourt à Porte de Saint-Cloud (arrêt Rue de Seine)",
+   "sens": "vers Pont de Billancourt",
+   "quartier": "Point du Jour",
+   "type": "traversée",
+   "departs": [
+    "427768"
+   ],
+   "arrivees": [
+    "7831"
+   ],
+   "via": [
+    "29012"
+   ],
+   "longueur_m": 1440,
+   "polyline": "}qaiHitwLV[Xa@FQZJZZZ`@`@^j@T~Bf@rBpArDlC~@l@??pFfD|BpAjBlA??hAt@jEfCvBxApDvB??xInFzA~@xCfB",
+   "origine": {
+    "lat": 48.837589,
+    "lng": 2.256214
+   },
+   "destination": {
+    "lat": 48.825832,
+    "lng": 2.248736
+   },
+   "duree_a_vide_s": 270
+  }
+ ]
+}
