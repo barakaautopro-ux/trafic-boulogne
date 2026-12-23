@@ -1,0 +1,107 @@
+swagger: '2.0'
+info:
+  title: Google Routes Boulogne
+  description: Live travel time with traffic between two points (Google Routes API computeRoutes).
+  version: '1.0'
+host: routes.googleapis.com
+basePath: /
+schemes:
+  - https
+consumes:
+  - application/json
+produces:
+  - application/json
+securityDefinitions:
+  api_key:
+    type: apiKey
+    in: header
+    name: X-Goog-Api-Key
+security:
+  - api_key: []
+paths:
+  /directions/v2:computeRoutes:
+    post:
+      operationId: ComputeRoutes
+      summary: Compute live driving route with traffic
+      description: Returns current or future driving duration (with traffic), static (free-flow) duration and distance between an origin and a destination address. Use for live congestion questions in Boulogne-Billancourt.
+      parameters:
+        - name: X-Goog-FieldMask
+          in: header
+          required: true
+          type: string
+          default: routes.duration,routes.staticDuration,routes.distanceMeters,routes.description
+          enum:
+            - routes.duration,routes.staticDuration,routes.distanceMeters,routes.description
+          x-ms-visibility: internal
+          description: Fixed response field mask.
+        - name: body
+          in: body
+          required: true
+          schema:
+            $ref: '#/definitions/ComputeRoutesRequest'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ComputeRoutesResponse'
+definitions:
+  Waypoint:
+    type: object
+    properties:
+      address:
+        type: string
+        description: Full address, e.g. "Route de la Reine, 92100 Boulogne-Billancourt, France".
+  ComputeRoutesRequest:
+    type: object
+    required:
+      - origin
+      - destination
+    properties:
+      origin:
+        $ref: '#/definitions/Waypoint'
+      destination:
+        $ref: '#/definitions/Waypoint'
+      travelMode:
+        type: string
+        description: Always DRIVE.
+        default: DRIVE
+        enum:
+          - DRIVE
+        x-ms-visibility: internal
+      routingPreference:
+        type: string
+        description: Always TRAFFIC_AWARE to include live traffic.
+        default: TRAFFIC_AWARE
+        enum:
+          - TRAFFIC_AWARE
+        x-ms-visibility: internal
+      departureTime:
+        type: string
+        format: date-time
+        description: Optional RFC 3339 UTC timestamp (e.g. 2026-12-22T07:00:00Z). Omit for now. Must not be in the past.
+      languageCode:
+        type: string
+        description: Response language.
+        default: fr-FR
+        x-ms-visibility: internal
+  ComputeRoutesResponse:
+    type: object
+    properties:
+      routes:
+        type: array
+        items:
+          type: object
+          properties:
+            duration:
+              type: string
+              description: Travel time with traffic, e.g. "742s".
+            staticDuration:
+              type: string
+              description: Travel time without traffic, e.g. "510s".
+            distanceMeters:
+              type: integer
+              format: int32
+              description: Route length in meters.
+            description:
+              type: string
+              description: Route summary (main road).

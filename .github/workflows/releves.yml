@@ -1,0 +1,79 @@
+# Robot de l'app trafic Boulogne :
+#  1. toutes les 2 heures, mesure le vrai trafic des grands axes (entre 7h et 22h, heure de Paris) et l'ajoute à l'archive ;
+#  2. remet le site en ligne (GitHub Pages), avec les nouvelles données.
+# Réglages à faire une fois dans GitHub (voir LISEZMOI.md) :
+#  - Settings > Secrets and variables > Actions > New repository secret : GOOGLE_MAPS_API_KEY = votre clé de collecte
+#  - Settings > Pages > Source : GitHub Actions
+# Variables facultatives (même écran, onglet Variables) : TRONCONS (grands-axes, ou des ids séparés par des virgules), PLAGE (ex. 7-22)
+name: Relevés trafic
+on:
+  schedule:
+    - cron: "2 */2 * * *"      # toutes les 2 h : 8 relevés par jour de 15 axes = 120 appels Google
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: releves
+  cancel-in-progress: false
+jobs:
+  releve:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Relevé du trafic
+        env:
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          TRONCONS: ${{ vars.TRONCONS }}
+          PLAGE: ${{ vars.PLAGE }}
+        run: |
+          if [ -z "$GOOGLE_MAPS_API_KEY" ]; then
+            echo "::warning::Pas encore de clé Google : ajoutez le secret GOOGLE_MAPS_API_KEY. Aucun relevé fait."
+            exit 0
+          fi
+          python3 collecteur_trafic.py releve --troncons "${TRONCONS:-grands-axes}" --plage "${PLAGE:-7-22}"
+      - name: Enregistrer dans le dépôt
+        run: |
+          git config user.name "robot-trafic"
+          git config user.email "robot-trafic@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || git commit -m "Relevé trafic $(TZ=Europe/Paris date '+%Y-%m-%d %H:%M')"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  site:
+    needs: releve
+    if: always() && needs.releve.result != 'failure'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Le site est-il activé ?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "actif=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::GitHub Pages n'est pas activé : le site n'est pas mis en ligne (voir LISEZMOI.md, partie 5)."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.pages.outputs.actif == 'oui'
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+        if: steps.pages.outputs.actif == 'oui'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.actif == 'oui'
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        if: steps.pages.outputs.actif == 'oui'

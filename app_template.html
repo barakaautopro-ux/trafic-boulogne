@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trafic type à Boulogne-Billancourt</title>
+<meta name="claude:search" content="Application de consultation du trafic routier habituel à Boulogne-Billancourt, rue par rue, pour chaque jour de la semaine et chaque heure. On choisit un jour et une heure, la carte des axes se colore du fluide au bouché, un tableau horaire compare les tronçons et un copilote IA répond aux questions sur les embouteillages. Ressemble à la vue trafic habituel de Google Maps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;
+--c0:#1e9e4a;--c1:#f2b705;--c2:#ef6c00;--c3:#c4001d;--nd:light-dark(#cfcfcf,#3a3a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+header{border-top:8px solid var(--ink);max-width:1240px;margin:0 auto;padding:18px 16px 8px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%}
+h2{font-size:22px;line-height:1.1;margin:0 0 10px;font-weight:800;font-stretch:112%}
+.sub{color:var(--mut);margin:4px 0 0;font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border:2px solid var(--ink);background:var(--bg);padding:6px 14px;border-radius:0;font-weight:700}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.days{display:flex;flex-wrap:wrap;gap:4px}
+.days button{min-width:48px;padding:6px 8px}
+.hour{display:flex;align-items:center;gap:10px;flex:1 1 280px}
+.hour input{flex:1;accent-color:var(--red);height:44px}
+.hnum{font-weight:800;font-size:34px;font-stretch:112%;min-width:3.2ch;line-height:1}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:18px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;height:min(62vh,560px);display:block;background:var(--soft);touch-action:manipulation}
+#map path.seg{fill:none;stroke-linecap:round;stroke-linejoin:round;cursor:pointer}
+#map text{font:12px Archivo,sans-serif;fill:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:6px;margin-right:6px;vertical-align:middle}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rank li:hover{background:var(--soft)}
+.rank b{font-weight:700}.rank small{grid-column:1;color:var(--mut);font-size:13px}
+.rank .r{grid-row:1/3;grid-column:2;align-self:center;text-align:end;font-weight:800;font-size:20px}
+.pill{display:inline-block;padding:1px 8px;font-size:13px;font-weight:700;color:#fff}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:6px 0 14px}
+.big div{font-size:13px;color:var(--mut)}.big b{display:block;font-size:34px;line-height:1.05;color:var(--ink);font-weight:800;font-stretch:112%}
+section{margin-top:40px}
+.grid{border-collapse:collapse;font-size:13px;width:100%}
+.grid th{font-weight:600;text-align:start;padding:3px 8px 3px 0;white-space:nowrap;position:sticky;left:0;background:var(--bg)}
+.grid td{padding:0;width:3.6%;min-width:22px;height:26px;border:1px solid var(--bg);cursor:pointer}
+.grid thead th{text-align:center;font-weight:400;color:var(--mut);position:static;padding:2px 0}
+.grid td.on{outline:2px solid var(--ink);outline-offset:-2px}
+.detail{border:2px solid var(--ink);padding:16px;margin-top:14px}
+.bars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:140px;margin-top:8px}
+.bars div{background:var(--nd);position:relative}
+.bars div.on{outline:2px solid var(--ink)}
+.axis{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:11px;color:var(--mut);text-align:center}
+.cmp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+select{min-height:44px;border:2px solid var(--ink);background:var(--bg);padding:4px 8px;max-width:100%}
+#cmpchart{width:100%;height:260px;display:block}
+.chat{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border:2px solid var(--ink);padding:16px;background:var(--soft)}
+#log{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 12px;background:var(--bg);white-space:pre-wrap;max-width:92%}
+.msg.me{align-self:end;background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-weight:400;border-width:1px;font-size:14px;min-height:36px}
+form.ask{display:flex;gap:8px}
+form.ask textarea{flex:1;min-height:48px;resize:vertical;font:inherit;font-size:16px;border:2px solid var(--ink);padding:8px;background:var(--bg)}
+.note{font-size:13px;color:var(--mut)}
+.banner{background:var(--ink);color:var(--bg);padding:10px 14px;margin-top:14px;font-size:15px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.banner label{text-decoration:underline;cursor:pointer;font-weight:700}
+.hide{display:none!important}
+footer{max-width:1240px;margin:0 auto;padding:16px;border-top:2px solid var(--ink);font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Trafic type à Boulogne-Billancourt</h1>
+    <p class="sub" id="srcline">Chaque rue, chaque jour, chaque heure : le trafic habituel selon Google.</p>
+  </div>
+</header>
+<main>
+  <div class="banner" id="demo"><span id="demotxt">Exemple simulé : aucune donnée Google n'est encore chargée. Les couleurs montrent la forme attendue, pas des mesures.</span><label for="file">Charger trafic_boulogne.json</label><input id="file" type="file" accept=".json,application/json" class="hide"></div>
+  <div class="bar">
+    <div class="days" id="days" role="group" aria-label="Jour"></div>
+    <div class="hour"><span class="hnum" id="hnum">8h</span><input id="hour" type="range" min="0" max="23" value="8" aria-label="Heure"><button id="play" aria-pressed="false" title="Faire défiler la journée">▶ Journée</button></div>
+  </div>
+
+  <div class="top">
+    <div>
+      <svg id="map" role="img" aria-label="Carte des axes de Boulogne-Billancourt colorés selon le trafic"></svg>
+      <div class="legend"><span><i style="background:var(--c0)"></i>Fluide</span><span><i style="background:var(--c1)"></i>Dense</span><span><i style="background:var(--c2)"></i>Chargé</span><span><i style="background:var(--c3)"></i>Bouché</span><span>Rapport temps de trajet ÷ temps à vide</span></div>
+    </div>
+    <div>
+      <h2 id="ranktitle">Les plus chargés</h2>
+      <div class="big"><div><b id="kpiNb">–</b>tronçons chargés ou bouchés</div><div><b id="kpiMax">–</b>pire rapport de temps</div></div>
+      <ol class="rank" id="rank"></ol>
+    </div>
+  </div>
+
+  <section id="detailsec">
+    <h2 id="dtitle">Choisissez une rue sur la carte</h2>
+    <p class="note" id="dsub">La journée complète du tronçon s'affiche ici, heure par heure.</p>
+    <div class="bars" id="dbars"></div>
+    <div class="axis" id="daxis"></div>
+  </section>
+
+  <section>
+    <h2 id="gridtitle">Toute la journée, tous les tronçons</h2>
+    <p class="note">Cliquez une case pour aller à cette heure et ce tronçon.</p>
+    <div class="scroll"><table class="grid" id="grid"></table></div>
+  </section>
+
+  <section>
+    <h2>Comparer plusieurs endroits</h2>
+    <div class="cmp"><select id="cmpA" aria-label="Tronçon 1"></select><select id="cmpB" aria-label="Tronçon 2"></select><select id="cmpC" aria-label="Tronçon 3"></select></div>
+    <svg id="cmpchart" role="img" aria-label="Courbes de congestion par heure"></svg>
+    <div class="legend" id="cmpleg"></div>
+  </section>
+
+  <section id="copilote">
+    <h2>Copilote trafic</h2>
+    <div class="chat">
+      <div id="log" aria-live="polite"><div class="msg">Posez une question sur le trafic à Boulogne : une rue, un jour, une heure, ou le meilleur moment pour passer. Je réponds à partir des données chargées dans cette page.</div></div>
+      <div class="chips" id="chips"></div>
+      <form class="ask" id="ask"><textarea id="q" rows="2" placeholder="Ex. : Route de la Reine vers Paris, mardi 8h, c'est comment ?"></textarea><button type="submit" id="send">Demander</button></form>
+      <p class="note" id="copnote">Le copilote utilise Claude et lit seulement les données de cette page.</p>
+    </div>
+  </section>
+</main>
+<footer id="foot">Source : Google Routes API, trajets demandés à une date future ; Google les calcule à partir de l'historique du trafic à ce jour et cette heure. Ce n'est pas un relevé d'un jour passé précis.</footer>
+
+<script>
+{
+const AXES = /*AXES*/[];
+const JOURS = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+const COUL = ["var(--c0)","var(--c1)","var(--c2)","var(--c3)"];
+const NIV = ["fluide","dense","chargé","bouché"];
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const lvl = r => r == null ? -1 : r < 1.15 ? 0 : r < 1.4 ? 1 : r < 1.8 ? 2 : 3;
+const col = r => r == null ? "var(--nd)" : COUL[lvl(r)];
+const now = new Date();
+let S = { j: (now.getDay() + 6) % 7, h: 8, sel: null, cmp: [] };
+let D = null, demo = true, timer = null;
+
+/* ---------- données ---------- */
+function polyDecode(str) {
+  let i = 0, lat = 0, lng = 0, out = [];
+  while (i < str.length) {
+    for (const k of [0, 1]) {
+      let b, sh = 0, res = 0;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      const d = res & 1 ? ~(res >> 1) : res >> 1;
+      if (k) lng += d; else lat += d;
+    }
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+function demoData() {
+  const tr = {}, me = {};
+  AXES.forEach((a, k) => {
+    tr[a.id] = { ...a };
+    const vers = /paris|porte|pont|quai/i.test((a.sens || "") + a.nom) ? 1 : 0;
+    const force = a.type === "axe majeur" || a.type === "pont" ? 1 : a.type === "quai" ? 0.85 : 0.55;
+    for (let j = 0; j < 7; j++) for (let h = 0; h < 24; h++) {
+      const we = j >= 5 ? 0.45 : 1, ven = j === 4 ? 1.12 : 1;
+      const am = Math.exp(-((h - 8.5) ** 2) / 1.6) * (vers ? 1 : 0.6);
+      const pm = Math.exp(-((h - 18) ** 2) / 2.4) * (vers ? 0.65 : 1);
+      const mid = Math.exp(-((h - 13) ** 2) / 8) * 0.25;
+      const sat = j === 5 ? Math.exp(-((h - 16) ** 2) / 10) * 0.5 : 0;
+      const bruit = ((k * 7 + h * 3 + j) % 5) / 40;
+      const ratio = 1 + force * (we * ven * (am + pm) * 0.8 + mid + sat) + bruit;
+      const vide = Math.round((a.longueur_m_estimee || 800) / 8.5);
+      me[`${a.id}|${j}|${h}`] = { ratio: +ratio.toFixed(2), duree_a_vide_s: vide, duree_s: Math.round(vide * ratio), distance_m: a.longueur_m_estimee || 800 };
+    }
+  });
+  return { troncons: tr, mesures: me, source: "démo" };
+}
+function useData(d, isDemo) {
+  D = d; demo = isDemo;
+  for (const [id, t] of Object.entries(D.troncons)) {
+    t.id = id;
+    t.pts = t.polyline ? polyDecode(t.polyline) : [[t.origine.lat, t.origine.lng], [t.destination.lat, t.destination.lng]];
+  }
+  $("demo").classList.toggle("hide", !isDemo);
+  if (!isDemo) $("srcline").textContent = `Données Google collectées le ${fmtDate(D.genere_le)} · ${Object.keys(D.troncons).length} tronçons · ${Object.keys(D.mesures).length} mesures.`;
+  if (!S.sel || !D.troncons[S.sel]) S.sel = Object.keys(D.troncons)[0];
+  fillSelects(); render();
+}
+const fmtDate = s => { if (!s) return "date inconnue"; const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); };
+const m = (id, j, h) => D.mesures[`${id}|${j}|${h}`];
+const ids = () => Object.keys(D.troncons);
+const label = t => `${t.nom}${t.sens ? " · " + t.sens : ""}`;
+
+/* ---------- carte ---------- */
+function drawMap() {
+  const svg = $("map"), W = svg.clientWidth || 600, H = svg.clientHeight || 480;
+  const all = Object.values(D.troncons).flatMap(t => t.pts);
+  if (!all.length) return;
+  const lats = all.map(p => p[0]), lngs = all.map(p => p[1]);
+  const la0 = Math.min(...lats), la1 = Math.max(...lats), lo0 = Math.min(...lngs), lo1 = Math.max(...lngs);
+  const kx = Math.cos(((la0 + la1) / 2) * Math.PI / 180);
+  const pad = 26, sx = (W - 2 * pad) / ((lo1 - lo0) * kx || 1), sy = (H - 2 * pad) / ((la1 - la0) || 1), s = Math.min(sx, sy);
+  const ox = (W - (lo1 - lo0) * kx * s) / 2, oy = (H - (la1 - la0) * s) / 2;
+  const P = ([la, lo]) => [ox + (lo - lo0) * kx * s, oy + (la1 - la) * s];
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  // décalage latéral pour séparer les deux sens d'une même rue
+  const parts = Object.values(D.troncons).map(t => {
+    const xy = t.pts.map(P);
+    const [a, b] = [xy[0], xy[xy.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const off = 3.2, nx = -dy / L * off, ny = dx / L * off;
+    const d = "M" + xy.map(p => `${(p[0] + nx).toFixed(1)},${(p[1] + ny).toFixed(1)}`).join("L");
+    const r = m(t.id, S.j, S.h)?.ratio;
+    const on = t.id === S.sel;
+    return `<path class="seg" data-id="${esc(t.id)}" d="${d}" stroke="var(--bg)" stroke-width="${on ? 12 : 8}"></path><path class="seg" data-id="${esc(t.id)}" d="${d}" stroke="${col(r)}" stroke-width="${on ? 8 : 5}"><title>${esc(label(t))} : ${r ? "x" + r.toFixed(2) + " (" + NIV[lvl(r)] + ")" : "pas de mesure"}</title></path>`;
+  }).join("");
+  // noms de quartiers au centre de leurs tronçons
+  const q = {};
+  Object.values(D.troncons).forEach(t => { if (!t.quartier) return; (q[t.quartier] ||= []).push(...t.pts); });
+  const labels = Object.entries(q).map(([n, pts]) => { const c = P([pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length]); return `<text x="${c[0].toFixed(0)}" y="${c[1].toFixed(0)}" text-anchor="middle">${esc(n)}</text>`; }).join("");
+  svg.innerHTML = labels + parts;
+}
+const ro = new ResizeObserver(() => { if (D) { drawMap(); drawCmp(); } });
+ro.observe($("map"));
+$("map").addEventListener("click", e => { const id = e.target.closest("path.seg")?.dataset.id; if (id) { S.sel = id; render(); } });
+
+/* ---------- classement ---------- */
+function drawRank() {
+  const rows = ids().map(id => ({ t: D.troncons[id], r: m(id, S.j, S.h)?.ratio })).filter(x => x.r != null).sort((a, b) => b.r - a.r);
+  $("ranktitle").textContent = `Les plus chargés, ${JOURS[S.j]} ${S.h}h`;
+  $("kpiNb").textContent = rows.filter(x => x.r >= 1.4).length + " / " + rows.length;
+  $("kpiMax").textContent = rows[0] ? "x" + rows[0].r.toFixed(2) : "–";
+  $("rank").innerHTML = rows.slice(0, 8).map(x => `<li data-id="${esc(x.t.id)}"><b>${esc(x.t.nom)}</b><span class="r" style="color:${col(x.r)}">x${x.r.toFixed(2)}</span><small>${esc(x.t.sens || "")}${x.t.quartier ? " · " + esc(x.t.quartier) : ""}</small></li>`).join("");
+}
+$("rank").addEventListener("click", e => { const id = e.target.closest("li")?.dataset.id; if (id) { S.sel = id; render(); $("detailsec").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+
+/* ---------- détail d'un tronçon ---------- */
+function drawDetail() {
+  const t = D.troncons[S.sel]; if (!t) return;
+  $("dtitle").textContent = label(t);
+  const hs = [...Array(24).keys()].map(h => m(t.id, S.j, h));
+  const cur = hs[S.h];
+  const best = hs.map((x, h) => [x?.ratio, h]).filter(x => x[0] != null && x[1] >= 6 && x[1] <= 22).sort((a, b) => a[0] - b[0])[0];
+  const worst = hs.map((x, h) => [x?.ratio, h]).filter(x => x[0] != null).sort((a, b) => b[0] - a[0])[0];
+  $("dsub").textContent = cur
+    ? `${JOURS[S.j]} ${S.h}h : ${Math.round(cur.duree_s / 60 * 10) / 10} min au lieu de ${Math.round(cur.duree_a_vide_s / 60 * 10) / 10} min à vide (${NIV[lvl(cur.ratio)]}).` + (worst ? ` Pire moment : ${worst[1]}h (x${worst[0].toFixed(2)}).` : "") + (best ? ` Meilleur entre 6h et 22h : ${best[1]}h.` : "")
+    : `Pas de mesure ${JOURS[S.j]} à ${S.h}h pour ce tronçon.`;
+  const mx = Math.max(2, ...hs.map(x => x?.ratio || 0));
+  $("dbars").innerHTML = hs.map((x, h) => `<div title="${h}h : ${x ? "x" + x.ratio.toFixed(2) : "pas de mesure"}" class="${h === S.h ? "on" : ""}" data-h="${h}" style="height:${x ? Math.max(4, (x.ratio - 1) / (mx - 1) * 100) : 2}%;background:${col(x?.ratio)}"></div>`).join("");
+  $("daxis").innerHTML = [...Array(24).keys()].map(h => `<span>${h % 3 ? "" : h + "h"}</span>`).join("");
+}
+$("dbars").addEventListener("click", e => { const h = e.target.dataset.h; if (h != null) { S.h = +h; render(); } });
+
+/* ---------- grille ---------- */
+function drawGrid() {
+  $("gridtitle").textContent = `Toute la journée du ${JOURS[S.j]}, tous les tronçons`;
+  const head = `<thead><tr><th></th>${[...Array(24).keys()].map(h => `<th>${h % 2 ? "" : h}</th>`).join("")}</tr></thead>`;
+  const body = ids().map(id => { const t = D.troncons[id]; return `<tr><th title="${esc(label(t))}">${esc(t.nom.length > 26 ? t.nom.slice(0, 25) + "…" : t.nom)}${t.sens ? " <span class=note>" + esc(t.sens.replace(/^vers /, "→ ").slice(0, 18)) + "</span>" : ""}</th>${[...Array(24).keys()].map(h => { const r = m(id, S.j, h)?.ratio; return `<td data-id="${esc(id)}" data-h="${h}" class="${h === S.h && id === S.sel ? "on" : ""}" style="background:${col(r)}" title="${esc(t.nom)} ${h}h : ${r ? "x" + r.toFixed(2) : "–"}"></td>`; }).join("")}</tr>`; }).join("");
+  $("grid").innerHTML = head + "<tbody>" + body + "</tbody>";
+}
+$("grid").addEventListener("click", e => { const td = e.target.closest("td"); if (td) { S.sel = td.dataset.id; S.h = +td.dataset.h; render(); } });
+
+/* ---------- comparaison ---------- */
+function fillSelects() {
+  const opts = ids().map(id => `<option value="${esc(id)}">${esc(label(D.troncons[id]))}</option>`).join("");
+  const def = ids();
+  ["cmpA", "cmpB", "cmpC"].forEach((s, i) => { $(s).innerHTML = (i ? `<option value="">(aucun)</option>` : "") + opts; $(s).value = S.cmp[i] ?? (i < 2 ? def[i * 3] || "" : ""); });
+}
+["cmpA", "cmpB", "cmpC"].forEach(s => $(s).addEventListener("change", () => { S.cmp = ["cmpA", "cmpB", "cmpC"].map(x => $(x).value); drawCmp(); }));
+function drawCmp() {
+  const svg = $("cmpchart"), W = svg.clientWidth || 600, H = 260, pl = 40, pb = 24, pt = 10, pr = 10;
+  const sel = ["cmpA", "cmpB", "cmpC"].map(x => $(x).value).filter(Boolean);
+  const series = sel.map(id => [...Array(24).keys()].map(h => m(id, S.j, h)?.ratio ?? null));
+  const mx = Math.max(1.6, ...series.flat().filter(Boolean));
+  const X = h => pl + h / 23 * (W - pl - pr), Y = r => pt + (1 - (r - 1) / (mx - 1)) * (H - pt - pb);
+  const strokes = ["var(--ink)", "var(--red)", "#1f6fd6"], dash = ["", "", "6 4"];
+  let g = "";
+  for (const r of [1, 1.15, 1.4, 1.8].filter(r => r <= mx)) g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(r)}" y2="${Y(r)}" stroke="var(--line)"/><text x="${pl - 6}" y="${Y(r) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">x${r}</text>`;
+  for (let h = 0; h < 24; h += 3) g += `<text x="${X(h)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${h}h</text>`;
+  g += `<line x1="${X(S.h)}" x2="${X(S.h)}" y1="${pt}" y2="${H - pb}" stroke="var(--red)" stroke-width="1" opacity=".5"/>`;
+  series.forEach((s, i) => { const d = s.map((r, h) => r == null ? "" : `${X(h).toFixed(1)},${Y(r).toFixed(1)}`).filter(Boolean).join("L"); if (d) g += `<path d="M${d}" fill="none" stroke="${strokes[i]}" stroke-width="2.5" stroke-dasharray="${dash[i]}"/>`; });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.color = "var(--ink)"; svg.innerHTML = g;
+  $("cmpleg").innerHTML = sel.map((id, i) => `<span><i style="background:${strokes[i]}"></i>${esc(label(D.troncons[id]))}</span>`).join("");
+}
+
+/* ---------- contrôles ---------- */
+$("days").innerHTML = JOURS.map((d, j) => `<button data-j="${j}" aria-pressed="false" title="${d}">${d.slice(0, 3)}</button>`).join("");
+$("days").addEventListener("click", e => { const j = e.target.dataset.j; if (j != null) { S.j = +j; render(); } });
+$("hour").addEventListener("input", e => { S.h = +e.target.value; render(); });
+$("play").addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; $("play").setAttribute("aria-pressed", "false"); return; }
+  $("play").setAttribute("aria-pressed", "true");
+  timer = setInterval(() => { S.h = (S.h + 1) % 24; render(); }, 900);
+});
+function render() {
+  if (!D) return;
+  document.querySelectorAll("#days button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.j === S.j)));
+  $("hour").value = S.h; $("hnum").textContent = S.h + "h";
+  drawMap(); drawRank(); drawDetail(); drawGrid(); drawCmp();
+  window.claude?.hot?.snapshot?.(() => ({ j: S.j, h: S.h, sel: S.sel, cmp: S.cmp }));
+}
+
+/* ---------- import d'un fichier du collecteur ---------- */
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d.troncons || !d.mesures) throw new Error("fichier sans 'troncons' ni 'mesures'");
+    useData(d, false);
+    saveToDb(d);
+  } catch (err) { $("demotxt").textContent = "Fichier illisible : " + err.message; }
+});
+
+/* ---------- base partagée (données collectées par le collecteur ou Claude) ---------- */
+let db = null;
+async function loadDb() {
+  db = await window.claude?.use?.("db");
+  if (!db) return;
+  try {
+    const [meta, tr] = await Promise.all([db.doc("meta/info").get(), db.collection("troncons").get()]);
+    if (!tr.docs.length) return;
+    const d = { genere_le: meta.exists ? meta.data().genere_le : null, troncons: {}, mesures: {} };
+    tr.docs.forEach(s => {
+      const x = s.data(), { profil, ...t } = x;
+      d.troncons[s.id] = t;
+      (profil || []).forEach((p, k) => { if (p) d.mesures[`${s.id}|${Math.floor(k / 24)}|${k % 24}`] = { ratio: p[0], duree_s: p[1], duree_a_vide_s: p[2], vitesse_kmh: p[3] }; });
+    });
+    useData(d, false);
+  } catch (err) { console.log("db", err); }
+}
+async function saveToDb(d) {
+  if (!db) return;
+  try {
+    for (const [id, t] of Object.entries(d.troncons)) {
+      const profil = [];
+      for (let k = 0; k < 168; k++) { const x = d.mesures[`${id}|${Math.floor(k / 24)}|${k % 24}`]; profil.push(x ? [x.ratio, x.duree_s, x.duree_a_vide_s, x.vitesse_kmh ?? null] : null); }
+      const { pts, id: _i, ...rest } = t;
+      await db.doc("troncons/" + id).set({ ...rest, profil });
+    }
+    await db.doc("meta/info").set({ genere_le: d.genere_le || new Date().toISOString() });
+    $("srcline").textContent += " Enregistré pour vos autres appareils.";
+  } catch (err) { console.log("db save", err); }
+}
+
+/* ---------- copilote ---------- */
+let sample = null; const hist = [];
+const CHIPS = ["Quelles rues éviter vendredi à 18h ?", "Meilleure heure pour traverser le Pont de Sèvres un lundi ?", "Compare la Route de la Reine dans les deux sens à 8h", "Où est-ce le plus fluide le samedi après-midi ?"];
+$("chips").innerHTML = CHIPS.map(c => `<button type="button">${esc(c)}</button>`).join("");
+$("chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("q").value = e.target.textContent; ask(); } });
+const findIds = q => { q = (q || "").toLowerCase(); return ids().filter(id => { const t = D.troncons[id]; return (id + " " + t.nom + " " + (t.sens || "") + " " + (t.quartier || "")).toLowerCase().includes(q); }); };
+const jIdx = j => { const k = JOURS.indexOf(String(j).toLowerCase()); if (k < 0) throw new Error("jour inconnu : utilisez lundi…dimanche"); return k; };
+const TOOLS = [
+  { name: "lister_troncons", description: "Liste les tronçons connus (id, rue, sens, quartier). Filtre optionnel par texte.", inputSchema: { type: "object", properties: { filtre: { type: "string" } } },
+    execute: ({ filtre }) => (filtre ? findIds(filtre) : ids()).map(id => { const t = D.troncons[id]; return { id, rue: t.nom, sens: t.sens, quartier: t.quartier }; }) },
+  { name: "profil_journee", description: "Rapport de congestion (temps réel ÷ temps à vide) heure par heure pour un tronçon et un jour, avec durées en secondes.", inputSchema: { type: "object", properties: { id: { type: "string" }, jour: { type: "string" } }, required: ["id", "jour"] },
+    execute: ({ id, jour }) => { if (!D.troncons[id]) throw new Error("id inconnu, appelez lister_troncons"); const j = jIdx(jour); return [...Array(24).keys()].map(h => { const x = m(id, j, h); return x ? { h, ratio: x.ratio, niveau: NIV[lvl(x.ratio)], duree_s: x.duree_s, a_vide_s: x.duree_a_vide_s } : { h, ratio: null }; }); } },
+  { name: "classement", description: "Tronçons classés du plus chargé au plus fluide à un jour et une heure donnés.", inputSchema: { type: "object", properties: { jour: { type: "string" }, heure: { type: "integer" }, n: { type: "integer" } }, required: ["jour", "heure"] },
+    execute: ({ jour, heure, n = 10 }) => { const j = jIdx(jour); return ids().map(id => ({ id, rue: D.troncons[id].nom, sens: D.troncons[id].sens, ratio: m(id, j, heure)?.ratio ?? null })).filter(x => x.ratio != null).sort((a, b) => b.ratio - a.ratio).slice(0, n); } },
+  { name: "afficher", description: "Montre à l'utilisateur un tronçon, un jour et une heure sur la carte de la page.", inputSchema: { type: "object", properties: { id: { type: "string" }, jour: { type: "string" }, heure: { type: "integer" } } },
+    execute: ({ id, jour, heure }) => { if (id && D.troncons[id]) S.sel = id; if (jour) S.j = jIdx(jour); if (heure != null) S.h = Math.max(0, Math.min(23, heure)); render(); return "affiché"; } },
+];
+function bubble(txt, me) { const d = document.createElement("div"); d.className = "msg" + (me ? " me" : ""); d.textContent = txt; $("log").append(d); $("log").scrollTop = 1e9; return d; }
+async function ask() {
+  const q = $("q").value.trim(); if (!q || !D) return;
+  $("q").value = ""; bubble(q, true);
+  if (!sample) { bubble("Le copilote n'est pas disponible dans cette vue (il faut être connecté à Claude)."); return; }
+  const sys = `Tu es le copilote trafic de Boulogne-Billancourt. Réponds en français, court et concret (heures, rues, minutes perdues). Utilise toujours les outils pour lire les données ; n'invente aucun chiffre. Rapport = temps de trajet ÷ temps à vide : <1,15 fluide, <1,4 dense, <1,8 chargé, sinon bouché. ${demo ? "ATTENTION : les données actuelles sont un EXEMPLE SIMULÉ, pas des mesures Google ; dis-le dans ta réponse." : "Les données viennent de Google (trafic habituel prévu pour ce jour et cette heure, à partir de l'historique), collectées le " + fmtDate(D.genere_le) + "."} Quand c'est utile, appelle 'afficher' pour montrer le résultat sur la carte. Aujourd'hui nous sommes ${JOURS[(new Date().getDay() + 6) % 7]}. Écran actuel : ${JOURS[S.j]} ${S.h}h, tronçon ${S.sel}.`;
+  hist.push({ role: "user", content: (hist.length ? "" : sys + "\n\nQuestion : ") + q });
+  const out = bubble("…"); $("send").disabled = true;
+  try {
+    const r = await sample(hist, { tools: TOOLS, cache: false, onText: ({ text }) => { out.textContent = text; $("log").scrollTop = 1e9; } });
+    out.textContent = r.text; hist.push({ role: "assistant", content: r.text });
+  } catch (err) {
+    out.textContent = err.code === "rate_limited" ? "Trop de questions d'un coup, réessayez dans une minute." : err.code === "not_granted" ? "Le copilote n'a pas été autorisé." : "Erreur : " + (err.message || err.code);
+    hist.pop();
+  } finally { $("send").disabled = false; }
+}
+$("ask").addEventListener("submit", e => { e.preventDefault(); ask(); });
+$("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } });
+
+/* ---------- démarrage ---------- */
+function start(saved) {
+  if (saved && saved.j != null) S = { ...S, ...saved };
+  useData(demoData(), true);
+  loadDb();
+  window.claude?.use?.("sample").then(s => { sample = s; if (!s) $("copnote").textContent = "Copilote indisponible dans cette vue : ouvrez la page dans Claude."; });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trafic Boulogne-Billancourt</title>
+<meta name="description" content="Le trafic de chaque grand axe de Boulogne-Billancourt : habituel par jour et heure, hier heure par heure, et en direct, sur une carte.">
+<meta name="theme-color" content="#1c4e9a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bleu:#1c4e9a;--bleu2:#163f7d;--asph:#24282f;--asph2:#33383f;--blanc:#fff;--jaune:#f5c400;
+  --encre:#16181c;--mut:#5c6470;--trait:#e3e6ea;--fond:#f3f4f6;
+  --ombre:0 6px 24px rgba(15,20,30,.18);
+  --f-titre:Overpass,"Arial Narrow",system-ui,sans-serif;--f-texte:"Atkinson Hyperlegible",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 var(--f-texte);color:var(--encre);background:var(--asph);overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+#map{position:fixed;inset:0;background:#dfe3e8}
+
+/* panneau directionnel, en haut à gauche */
+.panneau{position:fixed;top:14px;left:14px;z-index:5;width:340px;background:var(--bleu);color:var(--blanc);border-radius:12px;padding:5px;box-shadow:var(--ombre)}
+.panneau>div{border:2px solid var(--blanc);border-radius:8px;padding:12px 14px}
+.panneau h1{font:900 26px/1 var(--f-titre);margin:0;letter-spacing:-.01em}
+.panneau p{margin:4px 0 0;font-size:13px;opacity:.85}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;background:var(--bleu2);border-radius:8px;padding:3px}
+.modes button{min-height:40px;border-radius:6px;font:700 14px/1 var(--f-titre);color:var(--blanc);display:flex;align-items:center;justify-content:center;gap:6px}
+.modes button[aria-pressed=true]{background:var(--blanc);color:var(--bleu)}
+.modes .pt{width:8px;height:8px;border-radius:50%;background:#ee3b2f}
+.modes button[aria-pressed=true] .pt{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* classement, à gauche */
+.liste{position:fixed;top:186px;left:14px;bottom:132px;z-index:4;width:340px;background:var(--blanc);border-radius:12px;box-shadow:var(--ombre);display:flex;flex-direction:column;overflow:hidden}
+.liste header{padding:12px 14px 10px;border-bottom:1px solid var(--trait)}
+.liste h2{font:800 17px/1.2 var(--f-titre);margin:0}
+.resume{display:flex;gap:18px;margin-top:8px;font-size:13px;color:var(--mut);line-height:1.3}
+.resume b{display:block;font:900 26px/1 var(--f-titre);color:var(--encre);margin-bottom:2px}
+.liste ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+.liste li button{width:100%;display:grid;grid-template-columns:6px 1fr auto;gap:0 10px;align-items:center;text-align:start;padding:9px 14px;border-bottom:1px solid var(--trait)}
+.liste li button:hover,.liste li button[aria-current=true]{background:var(--fond)}
+.liste li i{grid-row:1/3;width:6px;align-self:stretch;border-radius:3px}
+.liste li b{font:700 14px/1.25 var(--f-titre)}
+.liste li small{grid-column:2;color:var(--mut);font-size:12px;line-height:1.3}
+.liste li span{grid-row:1/3;grid-column:3;font:800 15px/1 var(--f-titre);font-variant-numeric:tabular-nums;text-align:end}
+.liste li span small{display:block;font:400 11px/1.4 var(--f-texte);color:var(--mut)}
+.vide-msg{padding:14px;color:var(--mut)}
+.outils{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--trait);flex-wrap:wrap}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:2px solid var(--encre);font:700 14px/1 var(--f-titre);background:var(--blanc)}
+
+/* fiche d'une rue, à droite */
+.fiche{position:fixed;top:14px;right:14px;z-index:4;width:360px;max-height:calc(100% - 160px);overflow-y:auto;background:var(--blanc);border-radius:12px;box-shadow:var(--ombre);padding:0 0 14px;transition:transform .25s ease}
+.fiche.cache{transform:translateX(calc(100% + 30px))}
+.cartouche{background:var(--asph);color:var(--blanc);padding:14px 48px 14px 16px;position:relative;border-radius:12px 12px 0 0}
+.cartouche h2{font:800 20px/1.15 var(--f-titre);margin:0}
+.cartouche p{margin:3px 0 0;font-size:13px;opacity:.8}
+.fermer{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:8px;color:var(--blanc);font-size:24px;line-height:1}
+.etat{padding:14px 16px 2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.etat b{font:900 42px/1 var(--f-titre);font-variant-numeric:tabular-nums}
+.etat span{font:700 16px/1.2 var(--f-titre)}
+.fiche .txt{padding:0 16px;margin:4px 0;color:var(--mut);font-size:14px}
+.barres{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:96px;margin:10px 16px 0}
+.barres div{border-radius:3px 3px 0 0;cursor:pointer;min-height:3px}
+.barres div.on{box-shadow:0 0 0 2px var(--encre)}
+.axe{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));margin:3px 16px 0;font-size:10px;color:var(--mut)}
+.comp{margin:12px 16px 0;padding:10px 12px;background:var(--fond);border-radius:8px;font-size:13px}
+
+/* bande horaire en bas : une route vue d'en haut */
+.bande{position:fixed;left:14px;right:14px;bottom:14px;z-index:5;background:var(--asph);color:var(--blanc);border-radius:12px;box-shadow:var(--ombre);padding:10px 14px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center}
+.quand{display:flex;align-items:center;gap:12px}
+.quand .h{font:900 34px/1 var(--f-titre);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--jaune)}
+.quand .j{font:700 15px/1.2 var(--f-titre)}
+.quand .j small{display:block;font:400 12px/1.3 var(--f-texte);opacity:.7}
+.ctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ctl button{min-height:38px;min-width:42px;padding:0 10px;border-radius:7px;background:var(--asph2);font:700 13px/1 var(--f-titre);color:var(--blanc)}
+.ctl button[aria-pressed=true]{background:var(--blanc);color:var(--asph)}
+.route{grid-column:1/-1;position:relative;height:46px;border-radius:6px;background:#1a1d22;padding:6px 0;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;cursor:pointer;touch-action:none}
+.route::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.6);pointer-events:none;z-index:2}
+.route div{border-radius:2px}
+.route div.vide{background:repeating-linear-gradient(45deg,#2c3037 0 4px,#24282e 4px 8px)}
+.curseur{position:absolute;top:-4px;bottom:-4px;width:calc(100% / 24);border:3px solid var(--jaune);border-radius:6px;pointer-events:none;z-index:3;transition:left .15s ease}
+.heures{grid-column:1/-1;display:grid;grid-template-columns:repeat(24,minmax(0,1fr));font-size:11px;opacity:.7;margin-top:-4px}
+.heures span{text-align:center}
+
+.bandeau{position:fixed;left:370px;right:390px;top:14px;z-index:6;display:flex;justify-content:center;pointer-events:none}
+.bandeau>span{background:var(--jaune);color:var(--encre);padding:8px 14px;border-radius:8px;font-size:13px;box-shadow:var(--ombre);max-width:560px;pointer-events:auto}
+#toast{position:fixed;left:50%;bottom:146px;transform:translateX(-50%);background:var(--encre);color:var(--blanc);padding:9px 16px;border-radius:8px;z-index:9;font-size:14px;box-shadow:var(--ombre)}
+.hide{display:none!important}
+.leaflet-container{font-family:var(--f-texte)}
+.leaflet-top.leaflet-right{top:auto;bottom:150px}
+.bandeau button{pointer-events:auto;margin-left:8px;font-weight:700;text-decoration:underline}
+
+@media (max-width:1100px){.bandeau{left:370px;right:14px;top:auto;bottom:146px}}
+@media (max-width:820px){
+  .panneau{left:10px;right:10px;top:max(10px,env(safe-area-inset-top));width:auto;padding:4px}
+  .panneau>div{padding:9px 11px}
+  .panneau h1{font-size:20px}.panneau p{display:none}.modes{margin-top:8px}
+  .bandeau{left:10px;right:10px;top:132px;bottom:auto}
+  .bande{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr);padding:8px 10px 8px}
+  .ctl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ctl button{flex:none}
+  .quand .h{font-size:28px}
+  .leaflet-top.leaflet-right{bottom:auto;top:130px}
+  .liste{top:auto;left:10px;right:10px;bottom:186px;width:auto;height:62px;transition:height .25s ease}
+  .liste.ouvert{height:min(56vh,460px)}
+  .liste header{cursor:pointer}
+  .resume{display:none}.liste.ouvert .resume{display:flex}
+  .fiche{left:10px;right:10px;top:auto;bottom:186px;width:auto;max-height:52vh}
+  .fiche.cache{transform:translateY(calc(100% + 220px))}
+  #toast{bottom:270px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="map" role="application" aria-label="Carte de Boulogne-Billancourt"></div>
+
+<section class="panneau" aria-label="Choix de la vue">
+  <div>
+    <h1>Boulogne-Billancourt</h1>
+    <p>Le trafic des grands axes, heure par heure.</p>
+    <div class="modes" role="group" aria-label="Vue">
+      <button id="mHab" aria-pressed="true">Habituel</button>
+      <button id="mArc" aria-pressed="false">Hier</button>
+      <button id="mDir" aria-pressed="false"><span class="pt"></span>En direct</button>
+    </div>
+  </div>
+</section>
+
+<section class="liste" id="liste" aria-label="Classement des axes">
+  <header id="listeTete">
+    <h2 id="ltitre">Les plus chargés</h2>
+    <div class="resume"><div><b id="kNb">–</b>axes chargés ou bouchés</div><div><b id="kMin">–</b>minutes perdues au total</div></div>
+  </header>
+  <ol id="rank"></ol>
+  <div class="outils"><button class="btn" id="trace">Tracer un trajet</button><button class="btn" id="share">Copier le lien</button></div>
+</section>
+
+<section class="fiche cache" id="fiche" aria-label="Détail d'une rue">
+  <div class="cartouche"><h2 id="ftitre"></h2><p id="fsens"></p><button class="fermer" id="fclose" aria-label="Fermer">×</button></div>
+  <div class="etat"><b id="fx"></b><span id="fniv"></span></div>
+  <p class="txt" id="ftxt"></p>
+  <div class="barres" id="fbars"></div>
+  <div class="axe" id="faxe"></div>
+  <div class="comp" id="fcomp"></div>
+</section>
+
+<div class="bandeau hide" id="bandeau"><span><span id="bandeauTxt"></span><button id="bandeauX">Compris</button></span></div>
+
+<section class="bande" aria-label="Moment affiché">
+  <div class="quand"><span class="h" id="hnum">8h</span><span class="j" id="jlbl"></span></div>
+  <div class="ctl" id="ctl"></div>
+  <div class="route" id="route" role="slider" tabindex="0" aria-label="Heure" aria-valuemin="0" aria-valuemax="23"></div>
+  <div class="heures" id="heures"></div>
+</section>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+{
+const JOURS = ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
+const NIV = ["Fluide","Ralenti","Chargé","Bouché"];
+const COL = ["#3cba54","#ff9d3d","#ee3b2f","#8e1b1b"], SPEED = ["#3cba54","#ff9d3d","#ee3b2f"], ND = "#c5cad1";
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const lvl = r => r == null ? -1 : r < 1.15 ? 0 : r < 1.4 ? 1 : r < 1.8 ? 2 : 3;
+const col = r => r == null ? ND : COL[lvl(r)];
+const minutes = s => Math.round(s / 6) / 10;
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const jourDe = d => (d.getDay() + 6) % 7;
+const jourDate = s => new Date(s + "T12:00");
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const toast = t => { const e = $("toast"); e.textContent = t; e.classList.remove("hide"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add("hide"), 3200); };
+const mobile = () => matchMedia("(max-width:820px)").matches;
+
+const Q = new URLSearchParams(location.search);
+const hier = new Date(); hier.setDate(hier.getDate() - 1);
+const S = { mode: Q.get("mode") || "hab", j: +(Q.get("j") ?? jourDe(new Date())), h: +(Q.get("h") ?? new Date().getHours()), sel: Q.get("t"), date: Q.get("d") || ymd(hier) };
+let D = null, demo = false, IDX = null, ARC = {}, LIVE = null, liveDemo = false, map = null, lines = [], traffic = null, timer = null, refresh = null;
+
+/* ---------- données ---------- */
+async function getJSON(u) { const r = await fetch(u + "?t=" + Date.now()); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
+function demoData(axes) {
+  const tr = {}, me = {};
+  axes.forEach((a, k) => {
+    tr[a.id] = { ...a };
+    const vers = /paris|porte|pont|quai/i.test((a.sens || "") + a.nom) ? 1 : 0;
+    const f = a.type === "axe majeur" || a.type === "pont" ? 1 : a.type === "quai" ? 0.85 : 0.55;
+    for (let j = 0; j < 7; j++) for (let h = 0; h < 24; h++) {
+      const we = j >= 5 ? 0.45 : 1, ven = j === 4 ? 1.12 : 1;
+      const am = Math.exp(-((h - 8.5) ** 2) / 1.6) * (vers ? 1 : 0.6), pm = Math.exp(-((h - 18) ** 2) / 2.4) * (vers ? 0.65 : 1);
+      const ratio = 1 + f * (we * ven * (am + pm) * 0.8 + Math.exp(-((h - 13) ** 2) / 8) * 0.25 + (j === 5 ? Math.exp(-((h - 16) ** 2) / 10) * 0.5 : 0)) + ((k * 7 + h * 3 + j) % 5) / 40;
+      const vide = Math.round((a.longueur_m_estimee || 800) / 8.5);
+      me[`${a.id}|${j}|${h}`] = { ratio: +ratio.toFixed(2), duree_a_vide_s: vide, duree_s: Math.round(vide * ratio) };
+    }
+  });
+  return { troncons: tr, mesures: me };
+}
+// journée simulée tant qu'aucun relevé réel n'existe
+function demoJour(date) {
+  const j = jourDe(jourDate(date)), rel = {};
+  for (let h = 7; h <= 22; h++) {
+    const r = {};
+    for (const id of Object.keys(D.troncons)) { const m = D.mesures[`${id}|${j}|${h}`]; if (m) { const k = 1 + (((id.length * 13 + h * 7) % 11) - 5) / 40; r[id] = { ...m, ratio: +(m.ratio * k).toFixed(2), duree_s: Math.round(m.duree_s * k) }; } }
+    rel[pad(h) + ":00"] = r;
+  }
+  return { date, releves: rel, demo: true };
+}
+async function chargerJour(date) {
+  if (ARC[date]) return ARC[date];
+  try { ARC[date] = await getJSON(`data/archive/${date}.json`); }
+  catch { ARC[date] = IDX ? { date, releves: {} } : demoJour(date); }
+  return ARC[date];
+}
+async function chargerDirect() {
+  try { IDX = await getJSON("data/archive/index.json"); } catch { IDX = null; }
+  try { LIVE = await getJSON("data/dernier.json"); liveDemo = false; }
+  catch { const n = new Date(), j = jourDe(n), h = n.getHours(), m = {}; for (const id of Object.keys(D.troncons)) m[id] = D.mesures[`${id}|${j}|${h}`]; LIVE = { heure: n.toISOString(), mesures: m }; liveDemo = true; }
+  delete ARC[ymd(new Date())];
+}
+const slots = () => Object.keys(ARC[S.date]?.releves || {}).sort();
+const slotHeure = s => +s.slice(0, 2);
+function mesure(id, h = S.h) {
+  if (S.mode === "dir") return LIVE?.mesures?.[id];
+  if (S.mode === "arc") {
+    // relevés toutes les 2 h : une heure sans relevé prend le plus proche (à 1 h près)
+    const r = ARC[S.date]?.releves || {}, ks = Object.keys(r).sort();
+    const k = ks.filter(s => slotHeure(s) === h).at(-1) || ks.find(s => slotHeure(s) === h - 1) || ks.find(s => slotHeure(s) === h + 1);
+    return k ? r[k][id] : null;
+  }
+  return D.mesures[`${id}|${S.j}|${h}`];
+}
+const habituel = (id, j, h) => D.mesures[`${id}|${j}|${h}`];
+
+/* ---------- carte ---------- */
+const pathOf = (t, mm) => { const enc = mm?.pl || t.polyline; return enc ? google.maps.geometry.encoding.decodePath(enc).map(p => ({ lat: p.lat(), lng: p.lng() })) : [{ lat: t.origine.lat, lng: t.origine.lng }, { lat: t.destination.lat, lng: t.destination.lng }]; };
+// décale chaque sens de quelques mètres à droite, comme Google
+function decaler(pts, m = 7) {
+  if (pts.length < 2) return pts;
+  const k = 1 / 111320;
+  return pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; const c = Math.cos(p.lat * Math.PI / 180), dx = (b.lng - a.lng) * c, dy = b.lat - a.lat, L = Math.hypot(dx, dy) || 1; return { lat: p.lat - dx / L * m * k, lng: p.lng + dy / L * m * k / c }; });
+}
+function dessiner() {
+  lines.forEach(l => l.setMap(null)); lines = [];
+  for (const [id, t] of Object.entries(D.troncons)) {
+    const mm = mesure(id), on = id === S.sel;
+    if (S.mode !== "hab" && !mm) continue;
+    const pts = decaler(pathOf(t, mm)), w = on ? 9 : 6;
+    const add = (path, color, z, weight) => { const l = new google.maps.Polyline({ map, path, strokeColor: color, strokeOpacity: 1, strokeWeight: weight, zIndex: z, clickable: true }); l.addListener("click", () => choisir(id)); lines.push(l); };
+    add(pts, on ? "#16181c" : "#ffffff", 1, w + 4);
+    if (mm?.iv?.length) { add(pts, SPEED[0], 2, w); for (const [a, b, c] of mm.iv) add(pts.slice(a, b + 1), mm.ratio >= 1.8 && c === 2 ? COL[3] : SPEED[c], 3, w); }
+    else add(pts, col(mm?.ratio), 2, w);
+  }
+}
+
+/* ---------- classement ---------- */
+function moment() {
+  if (S.mode === "dir") return LIVE ? "relevé de " + new Date(LIVE.heure).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "maintenant";
+  if (S.mode === "arc") return jourDate(S.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + ` à ${S.h}h`;
+  return `un ${JOURS[S.j]} habituel à ${S.h}h`;
+}
+function classement() {
+  const rows = Object.keys(D.troncons).map(id => ({ id, t: D.troncons[id], m: mesure(id) })).filter(x => x.m?.ratio != null).sort((a, b) => b.m.ratio - a.m.ratio);
+  $("ltitre").textContent = rows.length ? "Les plus chargés, " + moment() : "Pas de mesure à ce moment";
+  $("kNb").textContent = rows.filter(x => x.m.ratio >= 1.4).length + " / " + rows.length;
+  $("kMin").textContent = Math.round(rows.reduce((s, x) => s + Math.max(0, x.m.duree_s - x.m.duree_a_vide_s), 0) / 60);
+  $("rank").innerHTML = rows.map(x => `<li><button data-id="${esc(x.id)}" aria-current="${x.id === S.sel}"><i style="background:${col(x.m.ratio)}"></i><b>${esc(x.t.nom)}</b><small>${esc(x.t.sens || "")}</small><span>+${minutes(Math.max(0, x.m.duree_s - x.m.duree_a_vide_s))} min<small>×${x.m.ratio.toFixed(2)}</small></span></button></li>`).join("")
+    || `<li class="vide-msg">${S.mode === "arc" ? "Aucun relevé à cette heure ce jour-là. Choisissez une heure colorée sur la bande du bas." : "Aucune donnée pour ce moment."}</li>`;
+}
+$("rank").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (!b) return; choisir(b.dataset.id); const t = D.troncons[b.dataset.id]; map.panTo({ lat: (t.origine.lat + t.destination.lat) / 2, lng: (t.origine.lng + t.destination.lng) / 2 }); if (mobile()) $("liste").classList.remove("ouvert"); });
+$("listeTete").addEventListener("click", () => { if (mobile()) { $("liste").classList.toggle("ouvert"); $("fiche").classList.add("cache"); } });
+
+/* ---------- fiche d'une rue ---------- */
+function choisir(id) { S.sel = id; $("fiche").classList.remove("cache"); rendre(); }
+$("fclose").addEventListener("click", () => { $("fiche").classList.add("cache"); S.sel = null; if (T.b) resetTrajet(); rendre(); });
+function fiche() {
+  const t = D.troncons[S.sel]; if (!t) { $("fiche").classList.add("cache"); return; }
+  $("ftitre").textContent = t.nom; $("fsens").textContent = [cap(t.sens), t.quartier].filter(Boolean).join(", ");
+  const m = mesure(S.sel);
+  $("fx").textContent = m ? "×" + m.ratio.toFixed(2) : "–"; $("fx").style.color = col(m?.ratio);
+  $("fniv").textContent = m ? NIV[lvl(m.ratio)] : "Pas de mesure";
+  $("ftxt").textContent = m ? `${cap(moment())} : ${minutes(m.duree_s)} min au lieu de ${minutes(m.duree_a_vide_s)} min sans trafic.` : "";
+  const jj = S.mode === "arc" ? jourDe(jourDate(S.date)) : S.mode === "dir" ? jourDe(new Date()) : S.j;
+  const hc = S.mode === "dir" ? new Date().getHours() : S.h;
+  const vals = [...Array(24).keys()].map(h => S.mode === "arc" ? mesure(S.sel, h)?.ratio : habituel(S.sel, jj, h)?.ratio);
+  const mx = Math.max(1.9, ...vals.filter(Boolean));
+  $("fbars").innerHTML = vals.map((r, h) => `<div data-h="${h}" class="${h === hc ? "on" : ""}" title="${h}h : ${r ? "×" + r.toFixed(2) : "pas de mesure"}" style="height:${r ? Math.max(4, (r - 1) / (mx - 1) * 100) : 3}%;background:${col(r)}"></div>`).join("");
+  $("faxe").innerHTML = [...Array(24).keys()].map(h => `<span>${h % 6 ? "" : h + "h"}</span>`).join("");
+  const hab = habituel(S.sel, jj, hc);
+  const jour = [...Array(17).keys()].map(i => [i + 6, habituel(S.sel, jj, i + 6)?.ratio]).filter(x => x[1]);
+  const best = [...jour].sort((a, b) => a[1] - b[1])[0], worst = [...jour].sort((a, b) => b[1] - a[1])[0];
+  let c = "";
+  if (S.mode !== "hab" && m && hab) { const d = minutes(m.duree_s - hab.duree_s); c += `${d > 0.2 ? d + " min de plus" : d < -0.2 ? -d + " min de moins" : "Autant"} qu'un ${JOURS[jj]} habituel à ${hc}h. `; }
+  if (best && worst) c += `Un ${JOURS[jj]} habituel, le pire moment est ${worst[0]}h et le meilleur entre 6h et 22h est ${best[0]}h.`;
+  $("fcomp").textContent = c || "Pas encore de données habituelles pour ce tronçon.";
+}
+$("fbars").addEventListener("click", e => { const h = e.target.dataset?.h; if (h != null && S.mode !== "dir") { S.h = +h; rendre(); } });
+
+/* ---------- bande horaire ---------- */
+function moyenne(h) { const v = Object.keys(D.troncons).map(id => mesure(id, h)?.ratio).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function bande() {
+  const ctl = $("ctl"), lect = `<button id="play" aria-pressed="${!!timer}" title="Faire défiler la journée">${timer ? "Pause" : "▶ Lecture"}</button>`;
+  if (S.mode === "hab") {
+    ctl.innerHTML = JOURS.map((d, j) => `<button data-j="${j}" aria-pressed="${j === S.j}" title="${d}">${d.slice(0, 3)}</button>`).join("") + lect;
+    $("jlbl").innerHTML = `${esc(cap(JOURS[S.j]))}<small>trafic habituel selon Google</small>`;
+  } else if (S.mode === "arc") {
+    const jours = IDX?.jours?.length ? IDX.jours.filter(d => d < ymd(new Date())) : [...Array(6).keys()].map(i => { const d = new Date(); d.setDate(d.getDate() - 1 - i); return ymd(d); }).reverse();
+    ctl.innerHTML = `<button data-dd="-1" aria-label="Jour précédent">‹</button>` + jours.slice(-5).map(d => `<button data-d="${d}" aria-pressed="${d === S.date}">${jourDate(d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</button>`).join("") + `<button data-dd="1" aria-label="Jour suivant">›</button>` + lect;
+    $("jlbl").innerHTML = `${esc(cap(jourDate(S.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })))}<small>${ARC[S.date]?.demo ? "exemple simulé, pas encore de relevé réel" : slots().length + " relevés réels ce jour-là"}</small>`;
+  } else {
+    const ago = LIVE ? Math.round((Date.now() - new Date(LIVE.heure)) / 60000) : null;
+    ctl.innerHTML = `<button id="rafr">Actualiser</button>`;
+    $("jlbl").innerHTML = liveDemo ? `Couche trafic Google en direct<small>pas encore de relevé automatique : les axes montrent l'habituel</small>` : `Dernier relevé il y a ${ago < 1 ? "moins d'une" : ago} min<small>mise à jour automatique toutes les 5 min</small>`;
+  }
+  const hc = S.mode === "dir" ? new Date().getHours() : S.h;
+  $("hnum").textContent = S.mode === "dir" ? new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h") : S.h + "h";
+  const cells = [...Array(24).keys()].map(h => { const r = S.mode === "dir" ? (h === hc ? moyenne(h) : null) : moyenne(h); return `<div class="${r ? "" : "vide"}" style="${r ? "background:" + col(r) : ""}" title="${h}h"></div>`; }).join("");
+  $("route").innerHTML = `<span class="curseur" style="left:calc(${hc} * 100% / 24)"></span>` + cells;
+  $("route").setAttribute("aria-valuenow", hc); $("route").setAttribute("aria-valuetext", hc + " heures");
+  $("heures").innerHTML = [...Array(24).keys()].map(h => `<span>${h % 3 ? "" : h + "h"}</span>`).join("");
+}
+$("ctl").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.j) { S.j = +b.dataset.j; rendre(); }
+  else if (b.dataset.d) { S.date = b.dataset.d; await chargerJour(S.date); rendre(); }
+  else if (b.dataset.dd) { const d = jourDate(S.date); d.setDate(d.getDate() + +b.dataset.dd); if (ymd(d) >= ymd(new Date())) return toast("Pour aujourd'hui, passez sur « En direct »."); S.date = ymd(d); await chargerJour(S.date); rendre(); }
+  else if (b.id === "play") lecture();
+  else if (b.id === "rafr") { await chargerDirect(); rendre(); toast("Trafic actualisé."); }
+});
+const heureDepuis = x => { const r = $("route").getBoundingClientRect(); return Math.max(0, Math.min(23, Math.floor((x - r.left) / r.width * 24))); };
+let glisse = false;
+$("route").addEventListener("pointerdown", e => { if (S.mode === "dir") return; glisse = true; $("route").setPointerCapture(e.pointerId); S.h = heureDepuis(e.clientX); rendre(); });
+$("route").addEventListener("pointermove", e => { if (!glisse) return; const h = heureDepuis(e.clientX); if (h !== S.h) { S.h = h; rendre(); } });
+$("route").addEventListener("pointerup", () => glisse = false);
+$("route").addEventListener("keydown", e => { if (S.mode === "dir") return; const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); S.h = (S.h + k + 24) % 24; rendre(); } });
+function lecture() { if (timer) { clearInterval(timer); timer = null; } else timer = setInterval(() => { S.h = (S.h + 1) % 24; rendre(); }, 900); rendre(); }
+
+/* ---------- vues ---------- */
+for (const [b, m] of [["mHab", "hab"], ["mArc", "arc"], ["mDir", "dir"]]) $(b).addEventListener("click", async () => {
+  if (timer) { clearInterval(timer); timer = null; }
+  S.mode = m;
+  if (m === "arc") {
+    const passes = (IDX?.jours || []).filter(d => d < ymd(new Date()));
+    if (passes.length && !passes.includes(S.date)) S.date = passes.includes(ymd(hier)) ? ymd(hier) : passes.at(-1);
+    await chargerJour(S.date);
+    const s = slots(); if (s.length && !s.some(x => slotHeure(x) === S.h)) S.h = slotHeure(s.at(-1));
+  }
+  if (m === "dir") await chargerDirect();
+  rendre();
+});
+function bandeau() {
+  const msgs = [];
+  if (demo) msgs.push("Exemple simulé : les données Google n'ont pas encore été collectées.");
+  else if (S.mode === "arc" && ARC[S.date]?.demo) msgs.push("Pas encore de relevé réel : la journée affichée est simulée.");
+  if (window.__osm) msgs.push("Carte OpenStreetMap. Ajoutez une clé Google dans config.js pour la carte Google, le direct et le trajet libre.");
+  const cle = msgs.join(" ");
+  $("bandeauTxt").textContent = cle; $("bandeau").classList.toggle("hide", !msgs.length || bandeau.vu === cle);
+}
+$("bandeauX").addEventListener("click", () => { bandeau.vu = $("bandeauTxt").textContent; $("bandeau").classList.add("hide"); });
+function rendre() {
+  if (!D || !map) return;
+  ["mHab", "mArc", "mDir"].forEach((b, i) => $(b).setAttribute("aria-pressed", String(["hab", "arc", "dir"][i] === S.mode)));
+  traffic.setMap(S.mode === "dir" ? map : null);
+  dessiner(); classement(); bande(); bandeau();
+  if (T.b) ficheTrajet(); else if (S.sel) fiche(); else $("fiche").classList.add("cache");
+  clearInterval(refresh);
+  if (S.mode === "dir") refresh = setInterval(async () => { await chargerDirect(); traffic.setMap(null); rendre(); }, 5 * 60 * 1000);
+}
+
+/* ---------- partage ---------- */
+$("share").addEventListener("click", async () => {
+  const p = new URLSearchParams({ mode: S.mode, h: S.h }); if (S.mode === "hab") p.set("j", S.j); if (S.mode === "arc") p.set("d", S.date); if (S.sel) p.set("t", S.sel);
+  const url = location.origin + location.pathname + "?" + p;
+  try { await navigator.clipboard.writeText(url); toast("Lien copié. Envoyez-le à qui vous voulez."); } catch { prompt("Copiez ce lien :", url); }
+});
+
+/* ---------- trajet libre ---------- */
+let T = { pick: 0, a: null, b: null, res: {}, marks: [], lines: [], j: null };
+$("trace").addEventListener("click", () => {
+  if (T.pick || T.b) { resetTrajet(); rendre(); return; }
+  T.pick = 1; $("trace").textContent = "Annuler le trajet"; toast("Cliquez le départ sur la carte");
+  if (mobile()) $("liste").classList.remove("ouvert");
+});
+function resetTrajet() { T.marks.forEach(m => m.setMap(null)); T.lines.forEach(l => l.setMap(null)); T = { pick: 0, a: null, b: null, res: {}, marks: [], lines: [], j: null }; $("trace").textContent = "Tracer un trajet"; }
+function prochainDepart(j, h) { const d = new Date(); d.setDate(d.getDate() + 1); while (jourDe(d) !== j) d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return d; }
+async function calculerTrajet() {
+  let Route;
+  try { ({ Route } = await google.maps.importLibrary("routes")); } catch { toast("Le trajet libre demande la clé Google (config.js)."); resetTrajet(); rendre(); return; }
+  T.j = S.mode === "hab" ? S.j : jourDe(new Date());
+  ficheTrajet("Calcul en cours…");
+  for (let h = 6; h <= 22; h++) {
+    try {
+      const { routes } = await Route.computeRoutes({ origin: T.a, destination: T.b, travelMode: "DRIVING", routingPreference: "TRAFFIC_AWARE_OPTIMAL", departureTime: prochainDepart(T.j, h), extraComputations: ["TRAFFIC_ON_POLYLINE"], fields: ["durationMillis", "staticDurationMillis", "distanceMeters", "path", "speedPaths"] });
+      T.res[h] = routes?.[0] || null;
+    } catch (err) { console.warn(err); if (h === 6) { toast("Google a refusé le calcul : vérifiez que la clé autorise la Routes API."); return; } T.res[h] = null; }
+    ficheTrajet(`Calcul en cours… ${h - 5} sur 17`);
+  }
+  ficheTrajet();
+}
+const rr = r => r && r.staticDurationMillis ? r.durationMillis / r.staticDurationMillis : null;
+function ficheTrajet(msg) {
+  if (!T.b) return;
+  $("fiche").classList.remove("cache");
+  const h = Math.min(22, Math.max(6, S.h)), r = T.res[h];
+  $("ftitre").textContent = "Trajet de A à B"; $("fsens").textContent = `Un ${JOURS[T.j ?? S.j]} habituel`;
+  $("fx").textContent = r ? Math.round(r.durationMillis / 60000) + " min" : "…"; $("fx").style.color = col(rr(r));
+  $("fniv").textContent = r ? `en partant à ${h}h` : "";
+  $("ftxt").textContent = msg || (r ? `${Math.round(r.staticDurationMillis / 60000)} min sans trafic, ${(r.distanceMeters / 1000).toFixed(1)} km.` : "");
+  const vals = [...Array(24).keys()].map(x => x >= 6 && x <= 22 ? rr(T.res[x]) : null), mx = Math.max(1.6, ...vals.filter(Boolean));
+  $("fbars").innerHTML = vals.map((v, x) => `<div data-h="${x}" class="${x === h ? "on" : ""}" style="height:${v ? Math.max(4, (v - 1) / (mx - 1) * 100) : 3}%;background:${col(v)}"></div>`).join("");
+  $("faxe").innerHTML = [...Array(24).keys()].map(x => `<span>${x % 6 ? "" : x + "h"}</span>`).join("");
+  const done = [...Array(17).keys()].map(i => [i + 6, T.res[i + 6]]).filter(x => x[1]);
+  if (done.length > 2) { const s = [...done].sort((a, b) => a[1].durationMillis - b[1].durationMillis); $("fcomp").textContent = `Meilleur départ : ${s[0][0]}h (${Math.round(s[0][1].durationMillis / 60000)} min). Pire : ${s.at(-1)[0]}h (${Math.round(s.at(-1)[1].durationMillis / 60000)} min).`; }
+  else $("fcomp").textContent = "Google calcule ce trajet pour chaque heure de 6h à 22h.";
+  dessinerTrajet();
+}
+function dessinerTrajet() {
+  if (!T.b || !map) return;
+  T.lines.forEach(l => l.setMap(null)); T.lines = [];
+  const r = T.res[Math.min(22, Math.max(6, S.h))]; if (!r) return;
+  const ll = p => ({ lat: typeof p.lat === "function" ? p.lat() : p.lat, lng: typeof p.lng === "function" ? p.lng() : p.lng });
+  const add = (path, color, z, w) => T.lines.push(new google.maps.Polyline({ map, path, strokeColor: color, strokeWeight: w, zIndex: z }));
+  const path = (r.path || []).map(ll);
+  add(path, "#1c4e9a", 9, 11);
+  const sp = r.speedPaths || [];
+  if (sp.length) sp.forEach(s => add((s.path || []).map(ll), SPEED[{ NORMAL: 0, SLOW: 1, TRAFFIC_JAM: 2 }[s.speed] ?? 0], 10, 6));
+  else add(path, col(rr(r)), 10, 6);
+}
+
+/* ---------- sans clé Google : carte OpenStreetMap ---------- */
+const script = src => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); });
+async function osm() {
+  window.__osm = true;
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.append(css);
+  await script("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
+  const ll = p => [typeof p.lat === "function" ? p.lat() : p.lat, typeof p.lng === "function" ? p.lng() : p.lng];
+  const decode = str => { let i = 0, la = 0, lo = 0, out = []; while (i < str.length) { for (const k of [0, 1]) { let b, sh = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) lo += d; else la += d; } const a = la / 1e5, o = lo / 1e5; out.push({ lat: () => a, lng: () => o }); } return out; };
+  function Map(el, o) {
+    const m = L.map(el, { zoomControl: false }).setView([o.center.lat, o.center.lng], o.zoom);
+    L.control.zoom({ position: "topright" }).addTo(m);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { maxZoom: 19, attribution: "© OpenStreetMap, © CARTO" }).addTo(m);
+    m.addListener = (n, f) => m.on(n, e => f({ latLng: { lat: () => e.latlng.lat, lng: () => e.latlng.lng } }));
+    const pan = m.panTo.bind(m); m.panTo = p => pan(ll(p));
+    return m;
+  }
+  function Polyline(o) { const l = L.polyline((o.path || []).map(ll), { color: o.strokeColor, weight: o.strokeWeight, opacity: o.strokeOpacity ?? 1, interactive: o.clickable !== false, lineCap: "round" }); if (o.map) l.addTo(o.map); l.setMap = m => m ? l.addTo(m) : l.remove(); l.addListener = (n, f) => l.on(n, e => { L.DomEvent.stopPropagation(e); f(e); }); return l; }
+  function Marker(o) { const k = L.marker(ll(o.position), { icon: L.divIcon({ className: "", html: `<div style="background:#1c4e9a;color:#fff;font:800 14px Overpass,sans-serif;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)">${esc(o.label || "")}</div>`, iconSize: [28, 28] }) }).addTo(o.map); k.setMap = m => m ? k.addTo(m) : k.remove(); return k; }
+  window.google = { maps: { Map, Polyline, Marker, TrafficLayer: function () { this.setMap = () => {}; }, geometry: { encoding: { decodePath: decode } }, importLibrary: async () => { throw new Error("clé Google absente"); } } };
+}
+
+/* ---------- démarrage ---------- */
+window.initCarte = () => {
+  const pc = !mobile();
+  map = new google.maps.Map($("map"), {
+    center: { lat: 48.8366, lng: pc ? 2.2345 : 2.2399 }, zoom: pc ? 15 : 14, clickableIcons: false, mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
+    styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }, { featureType: "transit", stylers: [{ visibility: "simplified" }] }, { featureType: "road", elementType: "geometry", stylers: [{ saturation: -100 }, { lightness: 15 }] }, { featureType: "water", stylers: [{ color: "#b9d3ea" }] }, { featureType: "landscape", stylers: [{ saturation: -60 }, { lightness: 10 }] }],
+  });
+  traffic = new google.maps.TrafficLayer();
+  map.addListener("click", e => {
+    if (!T.pick) return;
+    const p = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+    T.marks.push(new google.maps.Marker({ map, position: p, label: T.pick === 1 ? "A" : "B" }));
+    if (T.pick === 1) { T.a = p; T.pick = 2; toast("Cliquez l'arrivée"); }
+    else { T.b = p; T.pick = 0; calculerTrajet(); }
+  });
+  rendre();
+};
+window.gm_authFailure = () => toast("Google a refusé la clé : vérifiez ses restrictions (adresse du site) et l'API Maps JavaScript.");
+(async () => {
+  try { D = await getJSON("data/trafic_boulogne.json"); } catch { demo = true; D = demoData(await getJSON("data/axes_boulogne.json")); }
+  try { IDX = await getJSON("data/archive/index.json"); } catch { IDX = null; }
+  if (S.sel && !D.troncons[S.sel]) S.sel = null;
+  if (S.mode === "arc") await chargerJour(S.date);
+  if (S.mode === "dir") await chargerDirect();
+  const key = (window.CLE_GOOGLE || "").trim();
+  if (!key) { await osm(); window.initCarte(); return; }
+  const s = document.createElement("script");
+  s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=fr&region=FR&libraries=geometry&loading=async&callback=initCarte`;
+  s.async = true; s.onerror = () => toast("Impossible de charger Google Maps : vérifiez la clé et la connexion.");
+  document.head.append(s);
+})();
+}
+</script>
+</body>
+</html>
