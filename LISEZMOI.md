@@ -55,15 +55,19 @@ Pour changer les rues mesurées ou les heures, allez dans Settings → Secrets a
 
 Sans GitHub, vous pouvez aussi glisser le dossier `site` sur https://app.netlify.com/drop. Mais dans ce cas, le site ne se met pas à jour tout seul.
 
-## 6. Agent Microsoft Copilot
-- **Étape simple (Agent Builder dans Microsoft 365 Copilot)** :
-  1. Dans Copilot, cliquez « Nouvel agent » et collez le contenu de `copilot/instructions_agent.md`.
-  2. Ouvrez `site/data/trafic_boulogne.csv` dans Excel, enregistrez-le en .xlsx et ajoutez-le comme connaissance de l'agent.
-  3. Activez « Créer des documents, graphiques et code ».
-  Il faut un compte Microsoft professionnel ou scolaire.
-- **Trafic en direct (Copilot Studio)** : Outils → Ajouter un outil → API REST → importer `copilot/google_routes_connector.json`. Choisissez l'authentification par clé API, avec l'en-tête `X-Goog-Api-Key`.
+## 6. Bot Microsoft Copilot (trafic d'hier et des jours passés)
+Le bot lit les relevés publiés sur votre site. Il n'appelle jamais Google : une question posée au bot ne coûte rien côté Google.
+1. Mettez d'abord le site en ligne (partie 5), sinon le bot ne trouve pas les données. Vérifiez que `https://barakaautopro-ux.github.io/trafic-boulogne/data/bot/hier.json` s'ouvre.
+2. Dans [Copilot Studio](https://copilotstudio.microsoft.com), créez un agent et collez `copilot/instructions_agent.md` dans ses instructions. Il faut un compte Microsoft professionnel ou scolaire.
+3. Outils → Ajouter un outil → API REST → importez `copilot/trafic_boulogne_connector.json`. Authentification : « Aucune ».
+4. Testez avec « Comment roulait la route de la Reine hier à 18 h ? ».
+
+L'essai gratuit de Copilot Studio permet de tester le bot, pas de le publier. Pour l'ouvrir à des utilisateurs, il faut un abonnement ou le paiement à l'usage.
+
+`copilot/google_routes_connector.json` est facultatif : il interroge Google en direct et consomme votre quota Google.
 
 ## Limites
 - Google ne donne pas le trafic d'une date passée précise. « Habituel » est sa prévision basée sur l'historique. Seule « Archive réelle » contient de vraies mesures datées, à partir du jour où vous lancez les relevés.
 - Les positions de 10 tronçons sur 40 sont vérifiées. Les autres seront contrôlées à la première collecte (alerte ⚠).
 - Sytadin ne couvre que les autoroutes et voies rapides, sans API. Il reste utile à côté pour la N118, l'A13 et le périphérique.
+- Les conditions de Google Maps Platform (article 3.2.3) interdisent de conserver ses données hors exceptions, et les durées de trajet ne font pas partie des exceptions. Ne lancez pas le robot avec une clé Google pour bâtir un historique avant d'avoir réglé ce point. Une autre source est à l'étude.

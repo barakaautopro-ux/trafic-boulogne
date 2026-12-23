@@ -40,6 +40,8 @@ jobs:
             exit 0
           fi
           python3 collecteur_trafic.py releve --troncons "${TRONCONS:-grands-axes}" --plage "${PLAGE:-7-22}"
+      - name: Préparer les données du bot (aucun appel Google)
+        run: python3 collecteur_trafic.py bot
       - name: Enregistrer dans le dépôt
         run: |
           git config user.name "robot-trafic"

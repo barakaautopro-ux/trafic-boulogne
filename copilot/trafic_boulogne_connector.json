@@ -1,0 +1,179 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Trafic Boulogne J-1",
+    "version": "1.0",
+    "description": "Vrais relevés de trafic des 15 grands axes de Boulogne-Billancourt : hier, aujourd'hui et chaque jour passé depuis le début des relevés."
+  },
+  "host": "barakaautopro-ux.github.io",
+  "basePath": "/trafic-boulogne/data/bot",
+  "schemes": [
+    "https"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/hier.json": {
+      "get": {
+        "operationId": "TraficHier",
+        "summary": "Trafic d'hier (J-1)",
+        "description": "Trafic mesuré hier sur les 15 grands axes de Boulogne-Billancourt, heure par heure. À utiliser pour toute question sur hier ou J-1.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Journee"
+            }
+          }
+        }
+      }
+    },
+    "/aujourdhui.json": {
+      "get": {
+        "operationId": "TraficAujourdhui",
+        "summary": "Trafic d'aujourd'hui",
+        "description": "Relevés déjà faits aujourd'hui, le dernier étant le plus récent. À utiliser pour aujourd'hui ou maintenant.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Journee"
+            }
+          }
+        }
+      }
+    },
+    "/jours/{date}.json": {
+      "get": {
+        "operationId": "TraficParDate",
+        "summary": "Trafic d'une date passée",
+        "description": "Trafic mesuré à une date passée précise, par exemple avant-hier ou lundi dernier.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Journee"
+            }
+          },
+          "404": {
+            "description": "Aucun relevé pour cette date."
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "Date au format AAAA-MM-JJ, par exemple 2026-12-23."
+          }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "Releve": {
+      "type": "object",
+      "properties": {
+        "heure": {
+          "type": "string",
+          "description": "Heure du relevé, HH:MM, heure de Paris."
+        },
+        "trajet_min": {
+          "type": "number",
+          "format": "double",
+          "description": "Temps de trajet mesuré avec le trafic, en minutes."
+        },
+        "a_vide_min": {
+          "type": "number",
+          "format": "double",
+          "description": "Temps de trajet sans trafic, en minutes."
+        },
+        "minutes_perdues": {
+          "type": "number",
+          "format": "double",
+          "description": "Minutes perdues à cause du trafic."
+        },
+        "ratio": {
+          "type": "number",
+          "format": "double",
+          "description": "trajet / à vide. 1 = aucun ralentissement."
+        },
+        "niveau": {
+          "type": "string",
+          "description": "fluide, dense, chargé ou bouché."
+        },
+        "vitesse_kmh": {
+          "type": "number",
+          "format": "double",
+          "description": "Vitesse moyenne en km/h."
+        }
+      }
+    },
+    "Axe": {
+      "type": "object",
+      "properties": {
+        "rue": {
+          "type": "string",
+          "description": "Nom de la rue, du quai ou du pont."
+        },
+        "sens": {
+          "type": "string",
+          "description": "Sens de circulation."
+        },
+        "quartier": {
+          "type": "string",
+          "description": "Quartier."
+        },
+        "pire_heure": {
+          "type": "string",
+          "description": "Heure du relevé le plus chargé."
+        },
+        "meilleure_heure": {
+          "type": "string",
+          "description": "Heure du relevé le plus fluide."
+        },
+        "releves": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Releve"
+          }
+        }
+      }
+    },
+    "Journee": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Date des relevés, AAAA-MM-JJ."
+        },
+        "jour": {
+          "type": "string",
+          "description": "Jour de la semaine."
+        },
+        "disponible": {
+          "type": "boolean",
+          "description": "false si aucun relevé n'existe pour cette date."
+        },
+        "message": {
+          "type": "string",
+          "description": "Explication à donner à l'utilisateur."
+        },
+        "heures_relevees": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Axe"
+          }
+        }
+      }
+    }
+  }
+}

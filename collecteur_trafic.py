@@ -312,6 +312,56 @@ def cmd_releve(a, cle):
     print(f"OK → {len(releve)} tronçons ajoutés à {chemin} et {fj}")
 
 
+def exporter_bot(data, maintenant=None):
+    """Fichiers légers lus par le bot Copilot (site/data/bot) : hier.json, aujourdhui.json et jours/AAAA-MM-JJ.json.
+    Aucun appel Google : tout vient de l'archive des vrais relevés."""
+    maintenant = maintenant or dt.datetime.now(PARIS)
+    arch, bot = os.path.join(data, "archive"), os.path.join(data, "bot")
+    os.makedirs(os.path.join(bot, "jours"), exist_ok=True)
+    troncons = {}
+    if os.path.exists(os.path.join(arch, "index.json")):
+        with open(os.path.join(arch, "index.json"), encoding="utf-8") as f:
+            troncons = json.load(f).get("troncons", {})
+
+    def resume(date):
+        releves = {}
+        chemin = os.path.join(arch, date.isoformat() + ".json")
+        if os.path.exists(chemin):
+            with open(chemin, encoding="utf-8") as f:
+                releves = json.load(f)["releves"]
+        axes = {}
+        for heure, mesures in sorted(releves.items()):
+            for sid, m in mesures.items():
+                t = troncons.get(sid, {})
+                axe = axes.setdefault(sid, {"rue": t.get("nom", sid), "sens": t.get("sens"), "quartier": t.get("quartier"), "releves": []})
+                axe["releves"].append({
+                    "heure": heure,
+                    "trajet_min": round(m["duree_s"] / 60, 1),
+                    "a_vide_min": round(m["duree_a_vide_s"] / 60, 1),
+                    "minutes_perdues": round(max(m["duree_s"] - m["duree_a_vide_s"], 0) / 60, 1),
+                    "ratio": m["ratio"],
+                    "niveau": niveau(m["ratio"]),
+                    "vitesse_kmh": m.get("vitesse_kmh"),
+                })
+        for axe in axes.values():
+            axe["pire_heure"] = max(axe["releves"], key=lambda r: r["ratio"])["heure"]
+            axe["meilleure_heure"] = min(axe["releves"], key=lambda r: r["ratio"])["heure"]
+        return {
+            "date": date.isoformat(), "jour": JOURS[date.weekday()], "disponible": bool(axes),
+            "message": "Vrais relevés Google, heure de Paris." if axes else "Aucun relevé pour cette date.",
+            "heures_relevees": sorted(releves), "axes": list(axes.values()),
+        }
+
+    auj = maintenant.date()
+    ecrire(resume(auj), os.path.join(bot, "aujourdhui.json"))
+    ecrire(resume(auj - dt.timedelta(days=1)), os.path.join(bot, "hier.json"))
+    if os.path.isdir(arch):
+        for nom in os.listdir(arch):
+            if nom[:4].isdigit():
+                ecrire(resume(dt.date.fromisoformat(nom[:10])), os.path.join(bot, "jours", nom))
+    print(f"OK → données du bot dans {bot}")
+
+
 def lire_cle():
     """Clé Google : variable GOOGLE_MAPS_API_KEY, sinon fichier cle_google.txt à côté du script."""
     cle = os.environ.get("GOOGLE_MAPS_API_KEY", "").strip()
@@ -324,7 +374,8 @@ def lire_cle():
 
 def main():
     p = argparse.ArgumentParser(description="Collecteur de trafic Boulogne-Billancourt (Google Routes API)")
-    p.add_argument("mode", choices=["profil", "releve"])
+    p.add_argument("mode", choices=["profil", "releve", "bot"],
+                   help="bot : prépare les fichiers lus par le bot Copilot (aucun appel Google)")
     p.add_argument("--axes", default=os.path.join(ICI, "axes_boulogne.json"))
     p.add_argument("--sortie", default=os.path.join(ICI, "site", "data", "trafic_boulogne.json"))
     p.add_argument("--historique", default=os.path.join(ICI, "site", "data", "historique_reel.csv"))
@@ -341,6 +392,9 @@ def main():
     a = p.parse_args()
     global DETAIL
     DETAIL = a.detail
+    if a.mode == "bot":
+        exporter_bot(os.path.dirname(os.path.abspath(a.historique)))
+        return
     cle = lire_cle()
     if not cle and not a.dry_run:
         sys.exit("Collez votre clé Google dans cle_google.txt (voir LISEZMOI.md).")
