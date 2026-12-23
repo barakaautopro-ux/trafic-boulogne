@@ -1,0 +1,43 @@
+heure;ligne;course;arret_id;arret
+00:27:27;289;MeC_Bus_PC:VehicleJourney::20261223.111.A.C01264:LOC;7838;Rue du Point du Jour
+00:27:59;123;MeC_Bus_PC:VehicleJourney::20261223.98.R.C01152:LOC;28128;Escudier - Marché
+00:28:07;123;MeC_Bus_PC:VehicleJourney::20261223.97.A.C01152:LOC;22548;Église
+00:28:22;126;MeC_Bus_PC:VehicleJourney::20261223.115.A.C01155:LOC;27720;Ancienne Mairie
+00:28:29;123;MeC_Bus_PC:VehicleJourney::20261223.97.A.C01152:LOC;18298;Hôpital Ambroise Paré
+00:28:44;123;MeC_Bus_PC:VehicleJourney::20261223.100.R.C01152:LOC;39565;Jean Jaurès - Métro
+00:28:41;126;MeC_Bus_PC:VehicleJourney::20261223.122.R.C01155:LOC;27091;Pont de Saint-Cloud - Albert Kahn
+00:28:41;179;MeC_Bus_PC:VehicleJourney::20261223.96.A.C01200:LOC;8012;Pont de Sèvres
+00:28:47;289;MeC_Bus_PC:VehicleJourney::20261223.112.A.C01264:LOC;29012;Rue de Seine
+00:29:11;126;MeC_Bus_PC:VehicleJourney::20261223.122.R.C01155:LOC;427199;Rhin et Danube
+00:29:34;260;MeC_Bus_PC:VehicleJourney::20261223.59.A.C02027:LOC;427196;Silly - Gallieni
+00:29:39;123;MeC_Bus_PC:VehicleJourney::20261223.105.R.C01152:LOC;25542;Route de la Reine - Jean Jaurès
+00:29:44;126;MeC_Bus_PC:VehicleJourney::20261223.116.A.C01155:LOC;28749;Rhin et Danube
+00:29:50;123;MeC_Bus_PC:VehicleJourney::20261223.97.A.C01152:LOC;19771;Gambetta
+00:30:00;160;MeC_Bus_PC:VehicleJourney::20261223.46.A.C01183:LOC;427159;Pont de Saint-Cloud - Albert Kahn
+00:30:00;171;MeC_Bus_PC:VehicleJourney::20261223.101.A.C01192:LOC;8013;Pont de Sèvres
+00:30:02;260;MeC_Bus_PC:VehicleJourney::20261223.58.A.C02027:LOC;427171;Square des Frères Farman
+00:30:08;289;MeC_Bus_PC:VehicleJourney::20261223.113.A.C01264:LOC;7831;Pont de Billancourt
+00:30:26;126;MeC_Bus_PC:VehicleJourney::20261223.113.A.C01155:LOC;427159;Pont de Saint-Cloud - Albert Kahn
+00:30:45;260;MeC_Bus_PC:VehicleJourney::20261223.58.A.C02027:LOC;24901;André Morizet
+00:30:27;42;MeC_Bus_PC:VehicleJourney::20261223.90.A.C01085:LOC;8125;Henri Martin
+00:31:00;123;MeC_Bus_PC:VehicleJourney::20261223.107.R.C01152:LOC;25543;Victor Hugo
+00:31:09;126;MeC_Bus_PC:VehicleJourney::20261223.120.R.C01155:LOC;37780;Ancienne Mairie
+00:31:25;72;MeC_Bus_PC:VehicleJourney::20261223.104.R.C01107:LOC;25542;Route de la Reine - Jean Jaurès
+00:31:26;123;MeC_Bus_PC:VehicleJourney::20261223.98.A.C01152:LOC;24035;Rue des Pins
+00:31:34;123;MeC_Bus_PC:VehicleJourney::20261223.105.R.C01152:LOC;18717;Gallieni
+00:31:55;123;MeC_Bus_PC:VehicleJourney::20261223.97.A.C01152:LOC;24036;Stade Roland Garros
+00:32:04;260;MeC_Bus_PC:VehicleJourney::20261223.59.A.C02027:LOC;28749;Rhin et Danube
+00:32:14;126;MeC_Bus_PC:VehicleJourney::20261223.122.R.C01155:LOC;9271;Hôtel de Ville de Boulogne-Billancourt
+00:32:21;289;MeC_Bus_PC:VehicleJourney::20261223.107.R.C01264:LOC;20469;Pont de Billancourt
+00:32:22;72;MeC_Bus_PC:VehicleJourney::20261223.104.R.C01107:LOC;25543;Victor Hugo
+00:31:58;260;MeC_Bus_PC:VehicleJourney::20261223.57.A.C02027:LOC;427169;Rhin et Danube - Musée Albert Kahn
+00:32:04;42;MeC_Bus_PC:VehicleJourney::20261223.97.R.C01085:LOC;495017;Île Seguin
+00:32:07;289;MeC_Bus_PC:VehicleJourney::20261223.104.R.C01264:LOC;40817;Rue de Seine
+00:32:35;72;MeC_Bus_PC:VehicleJourney::20261223.104.R.C01107:LOC;24017;La Tourelle
+00:31:52;42;MeC_Bus_PC:VehicleJourney::20261223.88.A.C01085:LOC;8126;René Descartes
+00:32:24;126;MeC_Bus_PC:VehicleJourney::20261223.121.R.C01155:LOC;40608;Marcel Sembat
+00:32:45;42;MeC_Bus_PC:VehicleJourney::20261223.92.R.C01085:LOC;495016;Parc de Billancourt
+00:32:49;123;MeC_Bus_PC:VehicleJourney::20261223.104.R.C01152:LOC;28129;Marcel Sembat
+00:33:00;260;MeC_Bus_PC:VehicleJourney::20261223.59.A.C02027:LOC;427167;Escudier
+00:33:09;72;MeC_Bus_PC:VehicleJourney::20261223.86.A.C01107:LOC;24019;La Tourelle
+00:34:19;123;MeC_Bus_PC:VehicleJourney::20261223.106.R.C01152:LOC;28121;Dôme
