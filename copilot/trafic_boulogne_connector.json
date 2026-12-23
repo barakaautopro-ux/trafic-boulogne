@@ -2,8 +2,8 @@
   "swagger": "2.0",
   "info": {
     "title": "Trafic Boulogne J-1",
-    "version": "1.0",
-    "description": "Vrais relevés de trafic des 15 grands axes de Boulogne-Billancourt : hier, aujourd'hui et chaque jour passé depuis le début des relevés."
+    "version": "2.0",
+    "description": "Temps de trajet mesurés avec les bus sur 32 axes de Boulogne-Billancourt : hier, aujourd'hui, chaque jour passé depuis le début des mesures, et temps habituels."
   },
   "host": "barakaautopro-ux.github.io",
   "basePath": "/trafic-boulogne/data/bot",
@@ -18,7 +18,7 @@
       "get": {
         "operationId": "TraficHier",
         "summary": "Trafic d'hier (J-1)",
-        "description": "Trafic mesuré hier sur les 15 grands axes de Boulogne-Billancourt, heure par heure. À utiliser pour toute question sur hier ou J-1.",
+        "description": "Trafic mesuré hier à Boulogne-Billancourt, axe par axe et heure par heure. À utiliser pour toute question sur hier, la veille ou J-1.",
         "responses": {
           "200": {
             "description": "OK",
@@ -33,7 +33,7 @@
       "get": {
         "operationId": "TraficAujourdhui",
         "summary": "Trafic d'aujourd'hui",
-        "description": "Relevés déjà faits aujourd'hui, le dernier étant le plus récent. À utiliser pour aujourd'hui ou maintenant.",
+        "description": "Mesures déjà faites aujourd'hui, mises à jour toutes les heures. À utiliser pour aujourd'hui ou maintenant.",
         "responses": {
           "200": {
             "description": "OK",
@@ -66,57 +66,52 @@
             "in": "path",
             "required": true,
             "type": "string",
-            "description": "Date au format AAAA-MM-JJ, par exemple 2026-12-23."
+            "description": "Date au format AAAA-MM-JJ, par exemple 2026-12-24."
           }
         ]
+      }
+    },
+    "/habituel/{jour}.json": {
+      "get": {
+        "operationId": "TraficHabituel",
+        "summary": "Trafic habituel d'un jour de la semaine",
+        "description": "Temps habituel par axe et par heure pour un jour de la semaine. À utiliser pour comparer une mesure à la normale, ou pour une date à venir.",
+        "parameters": [
+          {
+            "name": "jour",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "enum": [
+              "lundi",
+              "mardi",
+              "mercredi",
+              "jeudi",
+              "vendredi",
+              "samedi",
+              "dimanche"
+            ],
+            "description": "Jour de la semaine en minuscules."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Habituel"
+            }
+          }
+        }
       }
     }
   },
   "definitions": {
-    "Releve": {
-      "type": "object",
-      "properties": {
-        "heure": {
-          "type": "string",
-          "description": "Heure du relevé, HH:MM, heure de Paris."
-        },
-        "trajet_min": {
-          "type": "number",
-          "format": "double",
-          "description": "Temps de trajet mesuré avec le trafic, en minutes."
-        },
-        "a_vide_min": {
-          "type": "number",
-          "format": "double",
-          "description": "Temps de trajet sans trafic, en minutes."
-        },
-        "minutes_perdues": {
-          "type": "number",
-          "format": "double",
-          "description": "Minutes perdues à cause du trafic."
-        },
-        "ratio": {
-          "type": "number",
-          "format": "double",
-          "description": "trajet / à vide. 1 = aucun ralentissement."
-        },
-        "niveau": {
-          "type": "string",
-          "description": "fluide, dense, chargé ou bouché."
-        },
-        "vitesse_kmh": {
-          "type": "number",
-          "format": "double",
-          "description": "Vitesse moyenne en km/h."
-        }
-      }
-    },
     "Axe": {
       "type": "object",
       "properties": {
         "rue": {
           "type": "string",
-          "description": "Nom de la rue, du quai ou du pont."
+          "description": "Rue ou trajet mesuré."
         },
         "sens": {
           "type": "string",
@@ -134,10 +129,11 @@
           "type": "string",
           "description": "Heure du relevé le plus fluide."
         },
-        "releves": {
+        "mesures": {
           "type": "array",
+          "description": "Une ligne par heure mesurée, heure de Paris. 08:00 veut dire entre 8 h et 9 h. Avec 1 ou 2 bus, la mesure est peu sûre.",
           "items": {
-            "$ref": "#/definitions/Releve"
+            "type": "string"
           }
         }
       }
@@ -171,6 +167,46 @@
           "type": "array",
           "items": {
             "$ref": "#/definitions/Axe"
+          }
+        }
+      }
+    },
+    "Habituel": {
+      "type": "object",
+      "properties": {
+        "jour": {
+          "type": "string",
+          "description": "Jour de la semaine."
+        },
+        "message": {
+          "type": "string",
+          "description": "Origine des chiffres."
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rue": {
+                "type": "string",
+                "description": "Rue ou trajet."
+              },
+              "sens": {
+                "type": "string",
+                "description": "Sens."
+              },
+              "quartier": {
+                "type": "string",
+                "description": "Quartier."
+              },
+              "heures": {
+                "type": "array",
+                "description": "Une ligne par heure : temps habituel et niveau.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }

@@ -333,20 +333,14 @@ def exporter_bot(data, maintenant=None):
         for heure, mesures in sorted(releves.items()):
             for sid, m in mesures.items():
                 t = troncons.get(sid, {})
-                axe = axes.setdefault(sid, {"rue": t.get("nom", sid), "sens": t.get("sens"), "quartier": t.get("quartier"), "releves": []})
-                axe["releves"].append({
-                    "heure": heure,
-                    "trajet_min": round(m["duree_s"] / 60, 1),
-                    "a_vide_min": round(m["duree_a_vide_s"] / 60, 1),
-                    "minutes_perdues": round(max(m["duree_s"] - m["duree_a_vide_s"], 0) / 60, 1),
-                    "ratio": m["ratio"],
-                    "niveau": niveau(m["ratio"]),
-                    "vitesse_kmh": m.get("vitesse_kmh"),
-                    "nombre_de_bus": m.get("n"),
-                })
+                axe = axes.setdefault(sid, {"rue": t.get("nom", sid), "sens": t.get("sens"), "quartier": t.get("quartier"), "mesures": [], "releves": []})
+                axe["releves"].append((m["ratio"], heure))
+                perdues = max(m["duree_s"] - m["duree_a_vide_s"], 0) / 60
+                axe["mesures"].append(f"{heure} : {m['duree_s'] / 60:.1f} min de trajet, {perdues:.1f} min perdues, {niveau(m['ratio'])}, "
+                                      f"{m.get('vitesse_kmh')} km/h, {m.get('n', '?')} bus")
         for axe in axes.values():
-            axe["pire_heure"] = max(axe["releves"], key=lambda r: r["ratio"])["heure"]
-            axe["meilleure_heure"] = min(axe["releves"], key=lambda r: r["ratio"])["heure"]
+            r = axe.pop("releves")
+            axe["pire_heure"], axe["meilleure_heure"] = max(r)[1], min(r)[1]
         return {
             "date": date.isoformat(), "jour": JOURS[date.weekday()], "disponible": bool(axes),
             "message": "Temps mesurés avec les bus, heure de Paris. Source : Île-de-France Mobilités, Licence Mobilités." if axes else "Aucun relevé pour cette date.",
@@ -360,7 +354,27 @@ def exporter_bot(data, maintenant=None):
         for nom in os.listdir(arch):
             if nom[:4].isdigit():
                 ecrire(resume(dt.date.fromisoformat(nom[:10])), os.path.join(bot, "jours", nom))
+    exporter_habituel(data, bot)
     print(f"OK → données du bot dans {bot}")
+
+
+def exporter_habituel(data, bot):
+    """habituel/lundi.json … dimanche.json : temps habituel par axe et par heure, pour comparer."""
+    chemin = os.path.join(data, "trafic_boulogne.json")
+    if not os.path.exists(chemin):
+        return
+    with open(chemin, encoding="utf-8") as f:
+        d = json.load(f)
+    os.makedirs(os.path.join(bot, "habituel"), exist_ok=True)
+    for j, jour in enumerate(JOURS):
+        axes = []
+        for sid, t in d["troncons"].items():
+            heures = [f"{h:02d}:00 : {m['duree_s'] / 60:.1f} min, {niveau(m['ratio'])}"
+                      for h in range(24) if (m := d["mesures"].get(f"{sid}|{j}|{h}"))]
+            if heures:
+                axes.append({"rue": t["nom"], "sens": t["sens"], "quartier": t["quartier"], "heures": heures})
+        ecrire({"jour": jour, "message": "Temps habituel d'après les horaires des bus, arrondi à la minute.", "axes": axes},
+               os.path.join(bot, "habituel", jour + ".json"))
 
 
 def lire_cle():
