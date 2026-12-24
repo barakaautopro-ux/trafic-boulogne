@@ -69,6 +69,12 @@ def main():
     with open(os.path.join(ICI, "axes_bus.json"), encoding="utf-8") as f:
         arrets = json.load(f)["arrets"]
     os.makedirs(os.path.join(ICI, "passages"), exist_ok=True)
+    if a.plage:  # lancé un peu trop tôt le matin : on attend l'ouverture (au plus 90 min)
+        h, m = map(int, a.plage.split("-")[0].split(":"))
+        ici = dt.datetime.now(PARIS)
+        attente = (ici.replace(hour=h, minute=m, second=0, microsecond=0) - ici).total_seconds()
+        if 0 < attente <= 5400:
+            time.sleep(attente + 1)
     fin = time.monotonic() + a.minutes * 60
     avant, heure_avant, total, rates = None, None, 0, 0
     while time.monotonic() < fin and dans_plage(a.plage):

@@ -10,10 +10,14 @@ on:
       minutes:
         description: "Durée de la mesure en minutes"
         default: "58"
+      plage:
+        description: "Heures de Paris où mesurer, ex. 06:30-22:30 (vide : tout de suite)"
+        default: ""
   public: {}
   push:
     branches: [main]
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -43,7 +47,7 @@ jobs:
         run: python3 -u bus/collecteur_bus.py --minutes "${MINUTES:-58}" --plage "$PLAGE"
         env:
           MINUTES: ${{ inputs.minutes }}
-          PLAGE: ${{ github.event_name != 'workflow_dispatch' && '06:30-22:30' || '' }}
+          PLAGE: ${{ github.event_name != 'workflow_dispatch' && '06:30-22:30' || inputs.plage }}
           PRIM_API_KEY: ${{ secrets.PRIM_API_KEY }}
       - name: Calculer le trafic et enregistrer
         run: |
@@ -55,6 +59,16 @@ jobs:
           git diff --cached --quiet || git commit -m "Trafic du $(TZ=Europe/Paris date '+%Y-%m-%d %H:%M')"
           git pull --rebase origin main
           git push origin HEAD:main
+      # Les lancements programmés de GitHub sautent souvent : chaque mesure lance donc la suivante jusqu'à 22h30.
+      - name: Lancer la mesure suivante
+        if: needs.garde.outputs.public == 'true' && (github.event_name != 'workflow_dispatch' || inputs.plage != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          h=$(TZ=Europe/Paris date +%H%M)
+          if [ "$h" -ge "0630" ] && [ "$h" -lt "2228" ]; then
+            gh workflow run trafic-bus.yml -R "$GITHUB_REPOSITORY" --ref main -f minutes=58 -f plage=06:30-22:30
+          fi
   site:
     needs: [garde, mesure]
     if: always() && needs.mesure.result != 'failure' && needs.mesure.result != 'cancelled' && needs.garde.outputs.public == 'true'
