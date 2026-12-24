@@ -1,30 +1,47 @@
 BOT COPILOT : TRAFIC DE BOULOGNE-BILLANCOURT
 
-Ce dossier permet de relier un agent Microsoft Copilot Studio aux mesures
-de trafic de Boulogne : hier (J-1), aujourd'hui, une date précise, un jour habituel.
+Ce dossier relie un agent Microsoft Copilot Studio aux mesures de trafic
+de Boulogne : hier (J-1), aujourd'hui, une date précise, un jour habituel.
 Aucune clé ni mot de passe n'est nécessaire pour lire les données.
 
-AVANT DE COMMENCER
-- Ouvrez cette adresse dans un navigateur :
-  https://barakaautopro-ux.github.io/trafic-boulogne/data/bot/hier.json
-  Si du texte s'affiche, tout est prêt. Si vous voyez une erreur 404,
-  Rakan n'a pas encore mis le site en ligne : attendez son feu vert.
-- Il faut un compte Microsoft professionnel ou scolaire.
+IL VOUS FAUT
+- Un compte Microsoft professionnel ou scolaire, avec accès à Copilot Studio.
+- Les deux fichiers de ce dossier : instructions_agent.md et trafic_boulogne_connector.json.
 
-ÉTAPES
+A. LES INSTRUCTIONS
 1. Ouvrez https://copilotstudio.microsoft.com, puis votre agent (ou créez-en un).
-2. Copiez tout le texte de instructions_agent.md dans les instructions de l'agent.
-   Si votre agent a déjà des instructions, ajoutez celles-ci à la suite.
-3. Outils > Ajouter un outil > Nouvel outil > API REST.
-   Importez trafic_boulogne_connector.json. Authentification : Aucune.
-4. Ajoutez les 4 actions : trafic d'hier, d'aujourd'hui, d'une date, habituel.
-5. Testez : « Comment roulait la route de la Reine hier à 18 h ? »
-Le nom exact des boutons peut varier selon la version de Copilot Studio.
+2. Dans Overview (Vue d'ensemble), ouvrez les Instructions et collez
+   tout le texte de instructions_agent.md. Si votre agent a déjà des
+   instructions, ajoutez celles-ci à la suite.
+
+B. LA CONNEXION AUX DONNÉES
+3. Onglet Tools (Outils) > Add a tool > New tool > REST API.
+4. Déposez trafic_boulogne_connector.json, puis Next.
+5. Laissez la description et la solution telles quelles, puis Next.
+6. Authentication : choisissez None (Aucune), puis Next.
+7. Ajoutez les 4 actions une par une : TraficHier, TraficAujourdhui,
+   TraficParDate, TraficHabituel. Gardez les noms et descriptions proposés.
+8. Validez et attendez la fin de la publication de l'outil.
+9. Create connection (Créer une connexion), puis ajoutez chaque action à
+   l'agent avec Add and configure.
+
+C. LE TEST
+10. Dans le volet de test, demandez :
+    « Comment roule la route de la Reine un jeudi habituel à 18 h ? »
+    puis « Comment roulait la route de la Reine hier à 18 h ? »
+
+EN CAS DE PROBLÈME
+- Le bot répond sans données : vérifiez que les 4 actions sont activées.
+- Pour voir si les données sont en ligne, ouvrez :
+  https://barakaautopro-ux.github.io/trafic-boulogne/data/bot/hier.json
+  « disponible: false » veut dire qu'aucune mesure n'existe pour ce jour.
 
 À SAVOIR
-- Tester l'agent est gratuit. Le publier pour des utilisateurs est payant chez Microsoft.
+- Les mesures commencent le jeudi 24 décembre 2026 à 6h30. Les questions
+  sur « hier » marchent donc à partir du vendredi 25.
+- Mesures de 6h30 à 22h30, mises à jour environ toutes les heures.
+- Tester l'agent est gratuit pendant l'essai. Le publier est payant chez Microsoft.
 - Le trafic est mesuré avec les bus. Dans un couloir de bus, les voitures
   peuvent rouler moins bien.
-- L'historique commence le jour où le robot de mesure démarre.
 - Données : Île-de-France Mobilités, Licence Mobilités
   https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm
