@@ -51,9 +51,10 @@ jobs:
           PRIM_API_KEY: ${{ secrets.PRIM_API_KEY }}
       - name: Calculer le trafic et enregistrer
         run: |
-          python3 bus/analyser_bus.py
           git config user.name "robot-trafic"
           git config user.email "robot-trafic@users.noreply.github.com"
+          git pull --rebase --autostash origin main
+          python3 bus/analyser_bus.py
           git add site/data
           if [ -d bus/passages ]; then git add bus/passages; fi
           git diff --cached --quiet || git commit -m "Trafic du $(TZ=Europe/Paris date '+%Y-%m-%d %H:%M')"
@@ -81,6 +82,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - run: python3 bus/analyser_bus.py  # recalcule tout avec le code du jour avant de publier
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

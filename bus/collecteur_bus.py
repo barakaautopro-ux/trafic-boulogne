@@ -68,6 +68,9 @@ def main():
         sys.exit("Ajoutez le secret GitHub PRIM_API_KEY (jeton du portail PRIM).")
     with open(os.path.join(ICI, "axes_bus.json"), encoding="utf-8") as f:
         arrets = json.load(f)["arrets"]
+    # tous les arrêts de Boulogne : les arrêts intermédiaires serviront à affiner le calcul, sans appel de plus
+    with open(os.path.join(ICI, "arrets_boulogne.json"), encoding="utf-8") as f:
+        arrets = {**{i: a["nom"] for i, a in json.load(f).items()}, **arrets}
     os.makedirs(os.path.join(ICI, "passages"), exist_ok=True)
     if a.plage:  # lancé un peu trop tôt le matin : on attend l'ouverture (au plus 90 min)
         h, m = map(int, a.plage.split("-")[0].split(":"))

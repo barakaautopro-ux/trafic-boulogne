@@ -1,6 +1,6 @@
 # Trafic de Boulogne-Billancourt, heure par heure
 
-L'app montre le trafic de 32 axes de Boulogne : hier (J-1), les jours passés, la dernière heure mesurée et un jour habituel. Le bot Copilot répond aux questions à partir des mêmes mesures. Tout est gratuit, sauf la publication du bot (voir plus bas).
+L'app montre le trafic de 32 trajets de Boulogne : hier (J-1), les jours passés, la dernière heure mesurée et un jour habituel. Le bot Copilot répond aux questions à partir des mêmes mesures. Tout est gratuit, sauf la publication du bot (voir plus bas).
 
 ## Comment c'est mesuré
 - Le robot suit les bus grâce aux données ouvertes d'Île-de-France Mobilités. Le temps mis par un bus d'un bout à l'autre d'un axe montre si la rue est chargée.
@@ -26,6 +26,7 @@ L'essai gratuit de Copilot Studio permet de tester le bot, pas de le publier. L'
 
 ## Limites
 - On mesure des bus, pas des voitures. Dans un couloir de bus, les voitures peuvent rouler moins bien.
+- Le temps réel de la RATP donne le rang d'un bus à chaque arrêt, pas son identité. Le programme retrouve quel bus est lequel en cherchant le décalage le plus crédible. Sur une ligne très fréquente, un très gros bouchon (plus de 2 fois le temps normal) peut être sous-estimé.
 - Chaque passage est précis à environ une minute. Une mesure faite sur 1 ou 2 bus est peu sûre.
 - L'historique commence le jour où le robot démarre. Le passé d'avant n'existe pas.
 - Les rues sans bus ne sont pas couvertes. L'avenue du Général-Leclerc n'a que des bus de nuit.

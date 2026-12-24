@@ -5,7 +5,9 @@ import collections
 import csv
 import datetime as dt
 import json
+import math
 import os
+import re
 import statistics
 import sys
 from zoneinfo import ZoneInfo
@@ -23,23 +25,68 @@ def secondes(txt):
     return int(h) * 3600 + int(m) * 60 + int(s)
 
 
+RANG = re.compile(r"^(\d{8})\.(\d+)\.([AR])\.")  # numéro de course de la RATP, ex. 20261224.12.A.C01152:LOC
+
+
+def plausible(axe, duree):
+    """Plus de 45 km/h ou plus de 6 fois le temps calme : erreur de suivi, pas du trafic."""
+    return axe["longueur_m"] / 12.5 <= duree <= 6 * axe["duree_a_vide_s"]
+
+
+def ecart(axe, durees):
+    """Distance entre des durées et le temps attendu sur l'axe (0 = identique)."""
+    d = statistics.median(durees)
+    return abs(math.log(d / (1.15 * axe["duree_a_vide_s"]))) if d > 0 else 9
+
+
+def par_rang(axe, departs, arrivees):
+    """Le numéro RATP est un rang (le n-ième bus à cet arrêt), pas un bus. Quand des bus commencent ou finissent
+    en route, les rangs de deux arrêts sont décalés. On cherche ce décalage sur la journée, puis autour de chaque bus."""
+    paires = {}
+    for k in range(-8, 9):
+        d = {(jour, n): arrivees[jour, n + k] - t for (jour, n), t in departs.items() if (jour, n + k) in arrivees}
+        if len(d) >= min(3, len(departs)):
+            paires[k] = d
+    if not paires:
+        return []
+    jour_entier = {k: ecart(axe, d.values()) for k, d in paires.items()}
+    habituel = min(jour_entier, key=jour_entier.get)
+    res = []
+    for (jour, n), t in departs.items():
+        notes = {}
+        for k, d in paires.items():
+            voisins = [d[jour, m] for m in range(n - 3, n + 4) if (jour, m) in d]
+            if (jour, n) in d and voisins:
+                notes[k] = ecart(axe, voisins) + (0.3 if k != habituel else 0)
+        if notes:
+            duree = paires[min(notes, key=notes.get)][jour, n]
+            if plausible(axe, duree):
+                res.append((axe["id"], t, duree))
+    return res
+
+
 def trajets(lignes, axes):
     """[(axe, seconde de départ, durée)] : un trajet par bus vu au départ puis à l'arrivée d'un axe."""
-    courses = collections.defaultdict(list)
+    courses, rangs = collections.defaultdict(list), collections.defaultdict(dict)
     for r in lignes:
-        courses[r["course"]].append((secondes(r["heure"]), r["arret_id"]))
+        m = RANG.match(r["course"])
+        if m:
+            rangs[r["ligne"], m[3], r["arret_id"]][m[1], int(m[2])] = secondes(r["heure"])
+        else:
+            courses[r["course"]].append((secondes(r["heure"]), r["arret_id"]))
     res = []
-    for passages in courses.values():
-        passages.sort()
-        for x in axes:
-            for t, a in passages:
-                if a not in x["departs"]:
-                    continue
-                fin = next((u for u, b in passages if u > t and b in x["arrivees"]), None)
-                # plus de 45 km/h ou plus de 6 fois le temps calme : erreur de suivi, pas du trafic
-                if fin and x["longueur_m"] / 12.5 <= fin - t <= 6 * x["duree_a_vide_s"]:
-                    res.append((x["id"], t, fin - t))
-                break
+    for x in axes:
+        for (ligne, sens, arret), departs in rangs.items():
+            if arret in x["departs"]:
+                for fin in x["arrivees"]:
+                    if (ligne, sens, fin) in rangs:
+                        res += par_rang(x, departs, rangs[ligne, sens, fin])
+        for passages in courses.values():
+            passages.sort()
+            t = next((t for t, a in passages if a in x["departs"]), None)
+            fin = next((u for u, b in passages if t is not None and u > t and b in x["arrivees"]), None)
+            if fin and plausible(x, fin - t):
+                res.append((x["id"], t, fin - t))
     return res
 
 
