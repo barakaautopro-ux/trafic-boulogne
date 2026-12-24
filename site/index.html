@@ -417,8 +417,8 @@ function dessinerTrajet() {
 const script = src => new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = ko; document.head.append(s); });
 async function osm() {
   window.__osm = true;
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.append(css);
-  await script("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "leaflet/leaflet.css"; document.head.append(css);
+  await script("leaflet/leaflet.js");
   const ll = p => [typeof p.lat === "function" ? p.lat() : p.lat, typeof p.lng === "function" ? p.lng() : p.lng];
   const decode = str => { let i = 0, la = 0, lo = 0, out = []; while (i < str.length) { for (const k of [0, 1]) { let b, sh = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) lo += d; else la += d; } const a = la / 1e5, o = lo / 1e5; out.push({ lat: () => a, lng: () => o }); } return out; };
   function Map(el, o) {
