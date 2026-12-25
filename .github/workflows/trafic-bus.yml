@@ -94,19 +94,26 @@ jobs:
         run: sleep 45
       - if: steps.essai.outcome == 'failure'
         uses: actions/deploy-pages@v4
-  # Après la dernière mesure du soir : à minuit, « hier » et « aujourd'hui » changent de jour.
-  minuit:
+  # Relais de nuit, car les lancements programmés de GitHub partent souvent avec une à cinq heures de retard :
+  # à minuit « aujourd'hui » devient « hier », puis vers 5 h la mesure du matin est lancée (elle attend 6h30).
+  nuit:
     needs: [garde, mesure]
     if: needs.garde.outputs.public == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 110
+    timeout-minutes: 320
     concurrency:
-      group: minuit
+      group: nuit
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(TZ=Europe/Paris date +%H%M)" -ge "2228" ]; then
-            sleep $(( $(TZ=Europe/Paris date -d 'tomorrow 00:02' +%s) - $(date +%s) ))
-            gh workflow run trafic-bus.yml -R "$GITHUB_REPOSITORY" --ref main -f minutes=1 -f plage=06:30-22:30
+          h=$(TZ=Europe/Paris date +%H%M)
+          if [ "$h" -ge "2228" ]; then
+            cible=$(TZ=Europe/Paris date -d 'tomorrow 00:02' +%s)
+          elif [ "$h" -lt "0440" ]; then
+            cible=$(TZ=Europe/Paris date -d 'today 05:02' +%s)
+          else
+            exit 0
           fi
+          sleep $(( cible - $(date +%s) ))
+          gh workflow run trafic-bus.yml -R "$GITHUB_REPOSITORY" --ref main -f minutes=58 -f plage=06:30-22:30
