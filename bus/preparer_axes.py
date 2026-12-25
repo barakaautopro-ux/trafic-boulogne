@@ -119,10 +119,12 @@ def main():
             (sert[c["service_id"]].add if c["exception_type"] == "1" else sert[c["service_id"]].discard)(d)
     pos = {s["stop_id"].split(":")[-1]: (float(s["stop_lat"]), float(s["stop_lon"]), s["stop_name"]) for s in lire("stops.txt")}
 
+    numeros = {x["route_id"]: x["route_short_name"] for x in lire("routes.txt")}
+
     axes, mesures, voulues = [], {}, {}
     for ident, nom, sens, quartier, typ, dep, arr, via in AXES:
         dep, arr, via = set(dep.split()), set(arr.split()), set(via.split())
-        cumul, traces, lig = collections.defaultdict(list), collections.Counter(), collections.Counter()
+        cumul, traces, lig = collections.defaultdict(list), collections.Counter(), collections.defaultdict(collections.Counter)
         for tid, suite in suites.items():
             suite.sort()
             ids = [a for _, a, _ in suite]
@@ -130,6 +132,7 @@ def main():
             if not r:
                 continue
             i, j = r
+            lig[numeros[trips[tid]["route_id"]]][tuple(ids[i:j + 1])] += 1
             h, d = suite[i][2], suite[j][2] - suite[i][2]
             jours = sert.get(trips[tid]["service_id"], ())
             traces[trips[tid].get("shape_id"), ids[i], ids[j]] += len(jours)
@@ -142,7 +145,7 @@ def main():
         shape, a, b = traces.most_common(1)[0][0]
         voulues[shape] = None
         axes.append({"id": ident, "nom": nom, "sens": sens, "quartier": quartier, "type": typ, "departs": sorted(dep), "arrivees": sorted(arr),
-                     "via": sorted(via), "_moy": moy, "_s": (shape, a, b)})
+                     "via": sorted(via), "suites": {n: list(c.most_common(1)[0][0]) for n, c in lig.items()}, "_moy": moy, "_s": (shape, a, b)})
     pts = collections.defaultdict(list)
     for p in lire("shapes.txt"):
         if p["shape_id"] in voulues:

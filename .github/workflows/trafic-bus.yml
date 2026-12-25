@@ -88,3 +88,25 @@ jobs:
         with:
           path: site
       - uses: actions/deploy-pages@v4
+        id: essai
+        continue-on-error: true
+      - if: steps.essai.outcome == 'failure'   # GitHub ne retrouve pas toujours le site du premier coup
+        run: sleep 45
+      - if: steps.essai.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+  # Après la dernière mesure du soir : à minuit, « hier » et « aujourd'hui » changent de jour.
+  minuit:
+    needs: [garde, mesure]
+    if: needs.garde.outputs.public == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    concurrency:
+      group: minuit
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(TZ=Europe/Paris date +%H%M)" -ge "2228" ]; then
+            sleep $(( $(TZ=Europe/Paris date -d 'tomorrow 00:02' +%s) - $(date +%s) ))
+            gh workflow run trafic-bus.yml -R "$GITHUB_REPOSITORY" --ref main -f minutes=1 -f plage=06:30-22:30
+          fi

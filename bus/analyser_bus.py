@@ -18,6 +18,8 @@ from collecteur_trafic import ecrire, exporter_bot, niveau  # noqa: E402
 
 PARIS = ZoneInfo("Europe/Paris")
 DATA = os.path.join(ICI, "..", "site", "data")
+with open(os.path.join(ICI, "arrets_boulogne.json"), encoding="utf-8") as f:
+    ARRETS = json.load(f)
 
 
 def secondes(txt):
@@ -33,33 +35,74 @@ def plausible(axe, duree):
     return axe["longueur_m"] / 12.5 <= duree <= 6 * axe["duree_a_vide_s"]
 
 
-def ecart(axe, durees):
-    """Distance entre des durées et le temps attendu sur l'axe (0 = identique)."""
-    d = statistics.median(durees)
-    return abs(math.log(d / (1.15 * axe["duree_a_vide_s"]))) if d > 0 else 9
+def metres(a, b):
+    """Distance à vol d'oiseau entre deux arrêts de Boulogne, ou None si l'un est inconnu."""
+    if a not in ARRETS or b not in ARRETS:
+        return None
+    a, b = ARRETS[a], ARRETS[b]
+    return math.hypot((a["lat"] - b["lat"]) * 111320, (a["lon"] - b["lon"]) * 73200)
 
 
-def par_rang(axe, departs, arrivees):
-    """Le numéro RATP est un rang (le n-ième bus à cet arrêt), pas un bus. Quand des bus commencent ou finissent
-    en route, les rangs de deux arrêts sont décalés. On cherche ce décalage sur la journée, puis autour de chaque bus."""
-    paires = {}
-    for k in range(-8, 9):
-        d = {(jour, n): arrivees[jour, n + k] - t for (jour, n), t in departs.items() if (jour, n + k) in arrivees}
-        if len(d) >= min(3, len(departs)):
-            paires[k] = d
-    if not paires:
+def decalages(departs, arrivees, attendu):
+    """{bus: écart de rang} entre deux arrêts proches. On cherche la suite d'écarts la plus crédible de la journée :
+    durées proches du temps attendu (une minute ou deux entre voisins, bien moins que l'attente entre deux bus),
+    peu de changements d'écart, peu de bus manquants à l'arrivée."""
+    bus = sorted(departs, key=departs.get)
+    couts, retours = None, []
+    for jour, n in bus:
+        t, notes = departs[jour, n], {}
+        for k in range(-40, 41):
+            d = arrivees.get((jour, n + k))
+            if d is None:
+                notes[k] = 1.0
+            elif 0 < d - t <= 6 * attendu:
+                notes[k] = min(abs(math.log(max(d - t, 20) / attendu)), 2)
+            else:
+                notes[k] = 3
+        if couts is None:
+            couts = notes
+            continue
+        mieux = min(couts, key=couts.get)
+        choix = {k: k if couts[k] <= couts[mieux] + 1.5 else mieux for k in notes}
+        couts = {k: notes[k] + (couts[k] if choix[k] == k else couts[mieux] + 1.5) for k in notes}
+        retours.append(choix)
+    k, res = min(couts, key=couts.get), {}
+    for i in range(len(bus) - 1, -1, -1):
+        res[bus[i]] = k
+        if i:
+            k = retours[i - 1][k]
+    return res
+
+
+def par_rang(axe, suite, passages):
+    """Le numéro RATP est un rang (le n-ième bus à cet arrêt), pas un bus. Quand des bus commencent ou finissent en
+    route, les rangs de deux arrêts sont décalés, et ce décalage change dans la journée. On le retrouve d'arrêt en arrêt."""
+    presents = [a for a in suite if len(passages.get(a, {})) >= 3]
+    if not presents or presents[0] != suite[0] or len(presents) < 2:
         return []
-    jour_entier = {k: ecart(axe, d.values()) for k, d in paires.items()}
-    habituel = min(jour_entier, key=jour_entier.get)
+    pas = [metres(a, b) for a, b in zip(suite, suite[1:])]
+    pas = pas if all(pas) else [1] * len(pas)
+    part = {a: sum(pas[:i]) / sum(pas) for i, a in enumerate(suite)}  # avancement de l'arrêt sur l'axe, de 0 à 1
+    fin = presents[-1]
+    if part[fin] < 0.6:
+        return []
+    def attendu(a, b):
+        return max(1.15 * axe["duree_a_vide_s"] * (part[b] - part[a]), 40)
+
+    ecarts = {(a, b): decalages(passages[a], passages[b], attendu(a, b)) for i, a in enumerate(presents) for b in presents[i + 1:]}
     res = []
-    for (jour, n), t in departs.items():
-        notes = {}
-        for k, d in paires.items():
-            voisins = [d[jour, m] for m in range(n - 3, n + 4) if (jour, m) in d]
-            if (jour, n) in d and voisins:
-                notes[k] = ecart(axe, voisins) + (0.3 if k != habituel else 0)
-        if notes:
-            duree = paires[min(notes, key=notes.get)][jour, n]
+    for (jour, rang), t in passages[suite[0]].items():
+        ici, reste = suite[0], presents[1:]
+        while reste:  # arrêt suivant où ce bus a été vu
+            for b in reste:
+                k = ecarts[ici, b].get((jour, rang))
+                if k is not None and 0 < passages[b].get((jour, rang + k), 0) - passages[ici][jour, rang] <= 6 * attendu(ici, b):
+                    rang, reste, ici = rang + k, reste[reste.index(b) + 1:], b
+                    break
+            else:
+                break
+        if ici == fin:
+            duree = (passages[fin][jour, rang] - t) / part[fin]  # arrêt final absent du temps réel : durée prolongée
             if plausible(axe, duree):
                 res.append((axe["id"], t, duree))
     return res
@@ -67,20 +110,19 @@ def par_rang(axe, departs, arrivees):
 
 def trajets(lignes, axes):
     """[(axe, seconde de départ, durée)] : un trajet par bus vu au départ puis à l'arrivée d'un axe."""
-    courses, rangs = collections.defaultdict(list), collections.defaultdict(dict)
+    courses, rangs = collections.defaultdict(list), collections.defaultdict(lambda: collections.defaultdict(dict))
     for r in lignes:
         m = RANG.match(r["course"])
         if m:
-            rangs[r["ligne"], m[3], r["arret_id"]][m[1], int(m[2])] = secondes(r["heure"])
+            rangs[r["ligne"], m[3]][r["arret_id"]][m[1], int(m[2])] = secondes(r["heure"])
         else:
             courses[r["course"]].append((secondes(r["heure"]), r["arret_id"]))
     res = []
     for x in axes:
-        for (ligne, sens, arret), departs in rangs.items():
-            if arret in x["departs"]:
-                for fin in x["arrivees"]:
-                    if (ligne, sens, fin) in rangs:
-                        res += par_rang(x, departs, rangs[ligne, sens, fin])
+        for ligne, suite in x["suites"].items():
+            for sens in "AR":
+                if (ligne, sens) in rangs:
+                    res += par_rang(x, suite, rangs[ligne, sens])
         for passages in courses.values():
             passages.sort()
             t = next((t for t, a in passages if a in x["departs"]), None)
@@ -104,17 +146,30 @@ def grouper(liste, axes):
     return {x["id"]: mesure(x, par_axe[x["id"]]) for x in axes if par_axe[x["id"]]}
 
 
+def caler(axes, tous):
+    """Remplace le temps calme des horaires par celui des vraies mesures (les 20 % de trajets les plus rapides de 7 h à 22 h)
+    quand il est plus long. Sinon un axe où les bus attendent toujours au départ paraîtrait bouché toute la journée."""
+    vus = collections.defaultdict(list)
+    for ident, t, d in tous:
+        if 7 * 3600 <= t < 22 * 3600:
+            vus[ident].append(d)
+    for x in axes:
+        d = sorted(vus[x["id"]])
+        if len(d) >= 40:
+            x["duree_a_vide_s"] = max(x["duree_a_vide_s"], d[len(d) // 5])
+
+
 def main():
     with open(os.path.join(ICI, "axes_bus.json"), encoding="utf-8") as f:
         axes = json.load(f)["axes"]
     dossier, arch = os.path.join(ICI, "passages"), os.path.join(DATA, "archive")
     os.makedirs(arch, exist_ok=True)
-    jours, dernier = [], None
+    jours, dernier, par_jour = [], None, {}
     for nom in sorted(os.listdir(dossier)) if os.path.isdir(dossier) else []:
-        date = nom[:-4]
         with open(os.path.join(dossier, nom), encoding="utf-8") as f:
-            lignes = list(csv.DictReader(f, delimiter=";"))
-        tous = trajets(lignes, axes)
+            par_jour[nom[:-4]] = trajets(list(csv.DictReader(f, delimiter=";")), axes)
+    caler(axes, [t for tous in par_jour.values() for t in tous])
+    for date, tous in par_jour.items():
         heures = collections.defaultdict(list)
         for t in tous:
             heures[t[1] // 3600].append(t)

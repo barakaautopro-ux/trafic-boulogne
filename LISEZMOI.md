@@ -4,7 +4,7 @@ L'app montre le trafic de 32 trajets de Boulogne : hier (J-1), les jours passés
 
 ## Comment c'est mesuré
 - Le robot suit les bus grâce aux données ouvertes d'Île-de-France Mobilités. Le temps mis par un bus d'un bout à l'autre d'un axe montre si la rue est chargée.
-- « Habituel » vient des horaires officiels des bus. Le temps « quand ça roule bien » correspond aux 20 % d'heures les plus rapides de la semaine, arrêts compris.
+- « Habituel » vient des horaires officiels des bus. Le temps « quand ça roule bien » correspond aux 20 % d'heures les plus rapides de la semaine, arrêts compris. Quand assez de bus ont été mesurés, ce temps vient des vraies mesures s'il est plus long.
 - Niveaux : fluide jusqu'à 15 % de temps en plus, ralenti jusqu'à 40 %, chargé jusqu'à 80 %, bouché au-delà.
 - On ne peut pas faire la même chose avec Google Maps ou TomTom : leurs conditions interdisent de conserver leurs mesures.
 
@@ -26,7 +26,8 @@ L'essai gratuit de Copilot Studio permet de tester le bot, pas de le publier. L'
 
 ## Limites
 - On mesure des bus, pas des voitures. Dans un couloir de bus, les voitures peuvent rouler moins bien.
-- Le temps réel de la RATP donne le rang d'un bus à chaque arrêt, pas son identité. Le programme retrouve quel bus est lequel en cherchant le décalage le plus crédible. Sur une ligne très fréquente, un très gros bouchon (plus de 2 fois le temps normal) peut être sous-estimé.
+- Le temps réel de la RATP donne le rang d'un bus à chaque arrêt, pas son identité. Le programme suit donc les bus d'arrêt en arrêt. Un bouchon extrême (plus de 3 fois le temps normal) peut être sous-estimé sur une ligne très fréquente.
+- Vers Paris depuis le pont de Billancourt et vers Issy depuis Marcel Sembat, l'arrêt final n'est pas dans les données : le temps est mesuré jusqu'à l'arrêt d'avant, puis prolongé.
 - Chaque passage est précis à environ une minute. Une mesure faite sur 1 ou 2 bus est peu sûre.
 - L'historique commence le jour où le robot démarre. Le passé d'avant n'existe pas.
 - Les rues sans bus ne sont pas couvertes. L'avenue du Général-Leclerc n'a que des bus de nuit.

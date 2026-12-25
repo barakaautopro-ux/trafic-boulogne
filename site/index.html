@@ -213,7 +213,7 @@ function mesure(id, h = S.h) {
   if (S.mode === "arc") {
     // une heure sans mesure prend la plus proche (à 1 h près)
     const r = ARC[S.date]?.releves || {}, ks = Object.keys(r).sort();
-    const k = ks.filter(s => slotHeure(s) === h).at(-1) || ks.find(s => slotHeure(s) === h - 1) || ks.find(s => slotHeure(s) === h + 1);
+    const k = ks.filter(s => slotHeure(s) === h).at(-1);
     return k ? r[k][id] ?? null : null;
   }
   return D.mesures[`${id}|${S.j}|${h}`];
