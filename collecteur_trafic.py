@@ -323,6 +323,23 @@ def exporter_bot(data, maintenant=None):
         with open(os.path.join(arch, "index.json"), encoding="utf-8") as f:
             troncons = json.load(f).get("troncons", {})
 
+    contextes = {}
+    if os.path.exists(os.path.join(data, "contexte.json")):
+        with open(os.path.join(data, "contexte.json"), encoding="utf-8") as f:
+            contextes = json.load(f)
+
+    def contexte(date):
+        """Météo, vacances, jour férié et travaux du jour, en phrases."""
+        c, d = contextes.get("jours", {}).get(date.isoformat(), {}), date.isoformat()
+        l = [f"Jour férié : {c['ferie']}." if c.get("ferie") else "", f"{c['vacances']}." if c.get("vacances") else ""]
+        if c.get("pluie_mm") is not None:
+            l.append(f"Pluie : {c['pluie_mm']} mm" + (", surtout à " + ", ".join(f"{h}h" for h in c["pluie_heures"]) if c.get("pluie_heures") else "") + ".")
+        if c.get("temp_min") is not None:
+            l.append(f"Températures de {round(c['temp_min'])} à {round(c['temp_max'])} °C.")
+        l += [f"Travaux {t['lieu']} : {t['detail']}{'. ' + t['effet'] if t.get('effet') else ''}, du {t['debut']} au {t['fin']}."
+              for t in contextes.get("travaux", []) if t["debut"] <= d and (not t.get("fin") or d <= t["fin"])]
+        return [x for x in l if x]
+
     def resume(date):
         releves = {}
         chemin = os.path.join(arch, date.isoformat() + ".json")
@@ -341,10 +358,17 @@ def exporter_bot(data, maintenant=None):
         for axe in axes.values():
             r = axe.pop("releves")
             axe["pire_heure"], axe["meilleure_heure"] = max(r)[1], min(r)[1]
+        bref = []
+        if releves:
+            moyennes = {h: sum(m["ratio"] for m in x.values()) / len(x) for h, x in releves.items() if "07:00" <= h <= "21:00"} or {h: 1 for h in releves}
+            pire = max(moyennes, key=moyennes.get)
+            top = sorted(((sum(x[s]["ratio"] for x in releves.values() if s in x) / sum(s in x for x in releves.values()), s) for s in axes), reverse=True)[:3]
+            bref = [f"Heure la plus chargée dans la ville : {pire}, trajets {round((moyennes[pire] - 1) * 100)} % plus longs que quand ça roule bien.",
+                    "Axes les plus ralentis sur la journée : " + ", ".join(f"{axes[s]['rue']} {axes[s]['sens']}" for _, s in top) + "."]
         return {
             "date": date.isoformat(), "jour": JOURS[date.weekday()], "disponible": bool(axes),
             "message": "Temps mesurés avec les bus, heure de Paris. Source : Île-de-France Mobilités, Licence Mobilités." if axes else "Aucun relevé pour cette date.",
-            "heures_relevees": sorted(releves), "axes": list(axes.values()),
+            "en_bref": bref, "contexte": contexte(date), "heures_relevees": sorted(releves), "axes": list(axes.values()),
         }
 
     auj = maintenant.date()

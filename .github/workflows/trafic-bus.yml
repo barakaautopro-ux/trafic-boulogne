@@ -54,9 +54,15 @@ jobs:
           git config user.name "robot-trafic"
           git config user.email "robot-trafic@users.noreply.github.com"
           git pull --rebase --autostash origin main
-          python3 bus/analyser_bus.py
+          python3 bus/contexte.py || true   # météo, vacances, travaux
+          python3 bus/portes.py || true     # voitures comptées par la Ville de Paris
           git add site/data
           if [ -d bus/passages ]; then git add bus/passages; fi
+          # Le site recalcule tout à chaque publication. On n'enregistre les résultats que la nuit, pour garder un dépôt léger.
+          if [ "$(TZ=Europe/Paris date +%H)" -lt 6 ]; then
+            python3 bus/analyser_bus.py
+            git add site/data
+          fi
           git diff --cached --quiet || git commit -m "Trafic du $(TZ=Europe/Paris date '+%Y-%m-%d %H:%M')"
           git pull --rebase origin main
           git push origin HEAD:main
