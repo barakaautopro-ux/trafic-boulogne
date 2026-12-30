@@ -1,10 +1,13 @@
 # Trafic de Boulogne-Billancourt, heure par heure
 
-L'app montre le trafic de 32 trajets de Boulogne : hier (J-1), les jours passés, la dernière heure mesurée et un jour habituel. Le bot Copilot répond aux questions à partir des mêmes mesures. Tout est gratuit, sauf la publication du bot (voir plus bas).
+L'app montre le trafic de Boulogne : hier (J-1), les jours passés par demi-heure, la dernière heure mesurée et un jour habituel. Trois vues : 32 grands axes, 32 rues portion par portion, et les voitures comptées aux portes de Paris sur 13 mois. Le bot Copilot répond aux questions à partir des mêmes mesures. Tout est gratuit, sauf la publication du bot (voir plus bas).
 
 ## Comment c'est mesuré
 - Le robot suit les bus grâce aux données ouvertes d'Île-de-France Mobilités. Le temps mis par un bus d'un bout à l'autre d'un axe montre si la rue est chargée.
-- « Habituel » vient des horaires officiels des bus. Le temps « quand ça roule bien » correspond aux 20 % d'heures les plus rapides de la semaine, arrêts compris. Quand assez de bus ont été mesurés, ce temps vient des vraies mesures s'il est plus long.
+- Un bus seul varie beaucoup (feux, montées). Chaque valeur part donc de la tendance de toute la ville à ce moment, corrigée par les bus passés dans la rue dans la demi-heure autour. Plus il y a de bus, plus la rue compte. L'ordre de grandeur de l'erreur passe d'environ 12 % à 3 à 5 %. Contrôle : le 28 décembre 2026, la courbe de la journée suit celle des capteurs de voitures de Paris (corrélation 0,98).
+- Le temps « quand ça roule bien » correspond aux 10 % de moments les plus rapides mesurés entre 7h et 22h, arrêts compris. « Habituel » vient des horaires officiels des bus.
+- Les voitures aux portes viennent des capteurs de la Ville de Paris, publiés avec un jour de retard au moins. Quatre valeurs impossibles (plus de 5 500 voitures par heure sur un seul capteur) ont été retirées.
+- La météo vient d'Open-Meteo, les travaux de Grand Paris Seine Ouest et du département.
 - Niveaux : fluide jusqu'à 15 % de temps en plus, ralenti jusqu'à 40 %, chargé jusqu'à 80 %, bouché au-delà.
 - On ne peut pas faire la même chose avec Google Maps ou TomTom : leurs conditions interdisent de conserver leurs mesures.
 
@@ -28,18 +31,19 @@ L'essai gratuit de Copilot Studio permet de tester le bot, pas de le publier. L'
 - On mesure des bus, pas des voitures. Dans un couloir de bus, les voitures peuvent rouler moins bien.
 - Le temps réel de la RATP donne le rang d'un bus à chaque arrêt, pas son identité. Le programme suit donc les bus d'arrêt en arrêt. Un bouchon extrême (plus de 3 fois le temps normal) peut être sous-estimé sur une ligne très fréquente.
 - Vers Paris depuis le pont de Billancourt et vers Issy depuis Marcel Sembat, l'arrêt final n'est pas dans les données : le temps est mesuré jusqu'à l'arrêt d'avant, puis prolongé.
-- Chaque passage est précis à environ une minute. Une mesure faite sur 1 ou 2 bus est peu sûre.
+- Une mesure faite sur 1 ou 2 bus est peu sûre. Un bouchon de quelques minutes est lissé : on voit surtout ceux qui durent une demi-heure ou plus.
 - L'historique commence le jour où le robot démarre. Le passé d'avant n'existe pas.
-- Les rues sans bus ne sont pas couvertes. L'avenue du Général-Leclerc n'a que des bus de nuit.
+- Les rues sans bus ne sont pas couvertes. L'avenue du Général-Leclerc n'a presque que des bus de nuit.
 
 ## Fichiers
 | Fichier | Rôle |
 |---|---|
 | `site/` | L'app et ses données (`data/archive/` pour les jours passés, `data/bot/` pour le bot). |
 | `bus/collecteur_bus.py` | Suit les bus et enregistre leurs passages dans `bus/passages/`. |
-| `bus/analyser_bus.py` | Calcule les temps de trajet par axe et par heure. |
-| `bus/preparer_axes.py` | Refait la liste des axes quand les lignes de bus changent. |
+| `bus/analyser_bus.py` | Calcule les temps de trajet par axe et par rue. |
+| `bus/portes.py`, `bus/contexte.py` | Voitures aux portes de Paris ; météo, vacances et travaux. |
+| `bus/preparer_axes.py`, `bus/preparer_rues.py` | Refont la liste des axes et des rues quand les lignes de bus changent. |
 | `copilot/` | Instructions et connecteur du bot. |
 | `collecteur_trafic.py` | Fonctions communes et ancien collecteur Google, non utilisé par le robot. |
 
-Données : Île-de-France Mobilités, sous [Licence Mobilités](https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm). Les données dérivées de ce dépôt sont sous la même licence.
+Données : Île-de-France Mobilités, sous [Licence Mobilités](https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm). Les données dérivées des bus sont sous la même licence. Voitures aux portes : Ville de Paris, licence ODbL (`site/data/portes/` et `site/data/bot/portes/` restent sous ODbL). Rues : IGN BD TOPO. Couloirs de bus et travaux : Grand Paris Seine Ouest et Hauts-de-Seine, Licence Ouverte. Météo : [Open-Meteo](https://open-meteo.com), CC BY 4.0, usage non commercial.

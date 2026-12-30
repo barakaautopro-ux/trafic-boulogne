@@ -1,7 +1,8 @@
 BOT COPILOT : TRAFIC DE BOULOGNE-BILLANCOURT
 
 Ce dossier relie un agent Microsoft Copilot Studio aux mesures de trafic
-de Boulogne : hier (J-1), aujourd'hui, une date précise, un jour habituel.
+de Boulogne : hier (J-1), aujourd'hui, une date précise, un jour habituel,
+32 rues en détail et les voitures comptées aux portes de Paris.
 Aucune clé ni mot de passe n'est nécessaire pour lire les données.
 
 IL VOUS FAUT
@@ -19,8 +20,8 @@ B. LA CONNEXION AUX DONNÉES
 4. Déposez trafic_boulogne_connector.json, puis Next.
 5. Laissez la description et la solution telles quelles, puis Next.
 6. Authentication : choisissez None (Aucune), puis Next.
-7. Ajoutez les 4 actions une par une : TraficHier, TraficAujourdhui,
-   TraficParDate, TraficHabituel. Gardez les noms et descriptions proposés.
+7. Ajoutez les 6 actions une par une : TraficHier, TraficAujourdhui,
+   TraficParDate, TraficHabituel, RuesDetail, VoituresPortes. Gardez les noms et descriptions proposés.
 8. Validez et attendez la fin de la publication de l'outil.
 9. Create connection (Créer une connexion), puis ajoutez chaque action à
    l'agent avec Add and configure.
@@ -29,9 +30,14 @@ C. LE TEST
 10. Dans le volet de test, demandez :
     « Comment roule la route de la Reine un jeudi habituel à 18 h ? »
     puis « Comment roulait la route de la Reine hier à 18 h ? »
+    puis « Où ça bloquait dans la rue du Château hier ? »
+
+VOUS AVIEZ DÉJÀ INSTALLÉ LA PREMIÈRE VERSION ?
+- Elle marche toujours. Pour avoir les rues et les portes, refaites
+  les étapes 2 à 9 avec les nouveaux fichiers, puis supprimez l'ancien outil.
 
 EN CAS DE PROBLÈME
-- Le bot répond sans données : vérifiez que les 4 actions sont activées.
+- Le bot répond sans données : vérifiez que les 6 actions sont activées.
 - Pour voir si les données sont en ligne, ouvrez :
   https://barakaautopro-ux.github.io/trafic-boulogne/data/bot/hier.json
   « disponible: false » veut dire qu'aucune mesure n'existe pour ce jour.
@@ -43,5 +49,8 @@ EN CAS DE PROBLÈME
 - Tester l'agent est gratuit pendant l'essai. Le publier est payant chez Microsoft.
 - Le trafic est mesuré avec les bus. Dans un couloir de bus, les voitures
   peuvent rouler moins bien.
+- Les voitures aux portes arrivent avec un jour de retard au moins, et la Ville
+  de Paris saute parfois quelques jours.
 - Données : Île-de-France Mobilités, Licence Mobilités
   https://cloud.fabmob.io/s/eYWWJBdM3fQiFNm
+  Ville de Paris (ODbL), Grand Paris Seine Ouest, Hauts-de-Seine, Open-Meteo

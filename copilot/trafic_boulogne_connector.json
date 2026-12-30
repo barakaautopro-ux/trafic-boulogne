@@ -2,8 +2,8 @@
   "swagger": "2.0",
   "info": {
     "title": "Trafic Boulogne J-1",
-    "version": "2.0",
-    "description": "Temps de trajet mesurés avec les bus sur 32 axes de Boulogne-Billancourt : hier, aujourd'hui, chaque jour passé depuis le début des mesures, et temps habituels."
+    "version": "3.0",
+    "description": "Trafic de Boulogne-Billancourt mesuré avec les bus : 32 grands axes heure par heure, 32 rues portion par portion, voitures comptées aux portes de Paris, météo, vacances et travaux. Hier, aujourd'hui, chaque date passée et temps habituels."
   },
   "host": "barakaautopro-ux.github.io",
   "basePath": "/trafic-boulogne/data/bot",
@@ -103,6 +103,60 @@
           }
         }
       }
+    },
+    "/rues/{date}.json": {
+      "get": {
+        "operationId": "RuesDetail",
+        "summary": "Trafic rue par rue",
+        "description": "Trafic de 32 rues, portion par portion, avec le niveau selon l'heure et le pire moment. À utiliser quand la rue demandée n'est pas un grand axe, ou pour savoir à quel endroit d'une rue ça bloque.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "hier, aujourdhui, ou une date au format AAAA-MM-JJ depuis le 2026-12-24."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Rues"
+            }
+          },
+          "404": {
+            "description": "Aucun relevé pour cette date."
+          }
+        }
+      }
+    },
+    "/portes/{date}.json": {
+      "get": {
+        "operationId": "VoituresPortes",
+        "summary": "Voitures comptées aux portes de Paris",
+        "description": "Nombre de voitures par heure à 11 endroits entre Boulogne et Paris (porte de Saint-Cloud, porte Molitor, porte d'Auteuil, quais), avec le nombre habituel. À utiliser pour combien de voitures, le débit, les entrées et sorties de Paris.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "description": "hier, ou une date des 31 derniers jours au format AAAA-MM-JJ."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/Portes"
+            }
+          },
+          "404": {
+            "description": "Aucun relevé pour cette date."
+          }
+        }
+      }
     }
   },
   "definitions": {
@@ -157,6 +211,20 @@
           "type": "string",
           "description": "Explication à donner à l'utilisateur."
         },
+        "en_bref": {
+          "type": "array",
+          "description": "Résumé de la journée : heure la plus chargée et axes les plus ralentis.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contexte": {
+          "type": "array",
+          "description": "Météo, vacances, jour férié et travaux ce jour-là.",
+          "items": {
+            "type": "string"
+          }
+        },
         "heures_relevees": {
           "type": "array",
           "items": {
@@ -202,6 +270,127 @@
               "heures": {
                 "type": "array",
                 "description": "Une ligne par heure : temps habituel et niveau.",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Rues": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Date, AAAA-MM-JJ."
+        },
+        "jour": {
+          "type": "string",
+          "description": "Jour de la semaine."
+        },
+        "disponible": {
+          "type": "boolean",
+          "description": "false s'il n'y a rien pour cette date."
+        },
+        "message": {
+          "type": "string",
+          "description": "Explication à donner à l'utilisateur."
+        },
+        "rues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rue": {
+                "type": "string",
+                "description": "Nom de la rue."
+              },
+              "voitures_par_jour": {
+                "type": "string",
+                "description": "Nombre de voitures par jour, compté par le département."
+              },
+              "portions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "portion": {
+                      "type": "string",
+                      "description": "D'un arrêt de bus au suivant, dans ce sens."
+                    },
+                    "niveaux": {
+                      "type": "string",
+                      "description": "Niveau du trafic selon l'heure."
+                    },
+                    "pire_heure": {
+                      "type": "string",
+                      "description": "Pire moment : durée, durée quand ça roule bien, vitesse, nombre de bus."
+                    },
+                    "meilleure_heure": {
+                      "type": "string",
+                      "description": "Meilleur moment."
+                    },
+                    "remarque": {
+                      "type": "string",
+                      "description": "Couloir de bus éventuel."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Portes": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Date, AAAA-MM-JJ."
+        },
+        "jour": {
+          "type": "string",
+          "description": "Jour de la semaine."
+        },
+        "disponible": {
+          "type": "boolean",
+          "description": "false s'il n'y a rien pour cette date."
+        },
+        "message": {
+          "type": "string",
+          "description": "Explication à donner à l'utilisateur."
+        },
+        "capteurs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lieu": {
+                "type": "string",
+                "description": "Endroit du comptage."
+              },
+              "sens": {
+                "type": "string",
+                "description": "Sens de circulation."
+              },
+              "voitures_jour": {
+                "type": "integer",
+                "description": "Total de la journée."
+              },
+              "heures_mesurees": {
+                "type": "integer",
+                "description": "Heures comptées sur 24."
+              },
+              "heure_de_pointe": {
+                "type": "string",
+                "description": "Heure avec le plus de voitures."
+              },
+              "mesures": {
+                "type": "array",
+                "description": "Une ligne par heure : voitures, nombre habituel, saturation.",
                 "items": {
                   "type": "string"
                 }
