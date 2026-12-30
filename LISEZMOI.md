@@ -4,7 +4,7 @@ L'app montre le trafic de Boulogne : hier (J-1), les jours passés par demi-heur
 
 ## Comment c'est mesuré
 - Le robot suit les bus grâce aux données ouvertes d'Île-de-France Mobilités. Le temps mis par un bus d'un bout à l'autre d'un axe montre si la rue est chargée.
-- Un bus seul varie beaucoup (feux, montées). Chaque valeur part donc de la tendance de toute la ville à ce moment, corrigée par les bus passés dans la rue dans la demi-heure autour. Plus il y a de bus, plus la rue compte. L'ordre de grandeur de l'erreur passe d'environ 12 % à 3 à 5 %. Contrôle : le 28 décembre 2026, la courbe de la journée suit celle des capteurs de voitures de Paris (corrélation 0,98).
+- Un bus seul varie beaucoup (feux, montées). Chaque valeur part donc de la tendance de toute la ville à ce moment, corrigée par les bus passés dans la rue dans la demi-heure autour. Plus il y a de bus, plus la rue compte. L'ordre de grandeur de l'erreur passe d'environ 12 % à 3 à 5 %. Contrôle : la courbe de la journée suit celle des capteurs de voitures de Paris (corrélation 0,98 le 28 décembre 2026 et 0,93 le 29).
 - Le temps « quand ça roule bien » correspond aux 10 % de moments les plus rapides mesurés entre 7h et 22h, arrêts compris. « Habituel » vient des horaires officiels des bus.
 - Les voitures aux portes viennent des capteurs de la Ville de Paris, publiés avec un jour de retard au moins. Quatre valeurs impossibles (plus de 5 500 voitures par heure sur un seul capteur) ont été retirées.
 - La météo vient d'Open-Meteo, les travaux de Grand Paris Seine Ouest et du département.
